@@ -25,7 +25,17 @@
 - 驗收指令：`node tools/audit-dots.mjs`、`node tools/audit-mutation.mjs`、`node tools/calibrate-levels.mjs`、`node --test tools/verify.mjs`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 尚未初始化 Git、尚未 `git commit`、尚未推送 GitHub 或更新 `webApps`（等待使用者試玩並明確說「發布」）。
+- **本機 Git**：已完成初始化（分支 `main`，`v001` 首次提交 `abda6c1226b6df6b39e3a315dd71a60eb2725e49`，工作區乾淨）。
+- **本機測試清單（Local Catalog）**：已透過 `node tools/catalog.mjs --add dots-and-boxes "點格棋"` 登記完成。
+- **GitHub 建庫與 Pages（受阻待補）**：因同一時段工作區有多款新 App 同步建立 GitHub 儲存庫，觸發 GitHub `createRepository` 頻率上限（`You have created too many repositories, too quickly`），故尚未建立 `peterkuo/dots-and-boxes`、尚未推送、尚未啟用 Pages 及同步 `webApps` 公開目錄。
+- **冷卻後一鍵補推指令**：
+  ```powershell
+  Set-Location C:\projects\webApp\dots-and-boxes
+  gh repo create peterkuo/dots-and-boxes --public --description "Classic Dots and Boxes board game with Grandmaster pure-JS AI, full rule variants (Icelandic, Cross, Misere, Alternating, Pie Rule), study library, endgame setup, and online P2P play." --homepage "https://peterkuo.github.io/dots-and-boxes/" --source . --remote origin --push
+  gh api -X POST repos/peterkuo/dots-and-boxes/pages -f "source[branch]=main" -f "source[path]=/"
+  Set-Location C:\projects\webApp\webapp-kit
+  node tools/publish-app.mjs dots-and-boxes --sync
+  ```
 
 ## 已測項目與結果、實機待測項目
 - 全 6 道驗收、12/12 隔離突變（100% KILLED）、L1–L6 單調校準（87.5% / 75.0% / 75.0% / 75.0% / 78.1%、0 漏殺、100% 確定性、P95 全達標）、`verify.mjs` 18/18 及桌機 `1280×800`＋手機 `390×844` 實機瀏覽器 E2E 全數通過（詳見 `AUDIT_REPORT.md`）。
