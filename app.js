@@ -1,0 +1,1616 @@
+'use strict';
+
+(() => {
+  const Engine = typeof DotsEngine !== 'undefined' ? DotsEngine : window.DotsEngine;
+  const AI = typeof DotsAI !== 'undefined' ? DotsAI : window.DotsAI;
+  const Classics = typeof DotsClassics !== 'undefined' ? DotsClassics : window.DotsClassics;
+  const P2P = typeof DotsP2P !== 'undefined' ? DotsP2P : {
+    VALID_ASSIST: ['off', 'both', 'first', 'second'],
+    sanitizeRoomCode: s => String(s || '').replace(/\D+/g, '').slice(0, 6),
+    generateRoomCode: () => '0000',
+    validatePacket: () => ({ ok: false, reason: 'offline' }),
+    createRoom: null,
+    joinRoom: null
+  };
+  const MSGS = typeof messages !== 'undefined' ? messages : (window.messages || {});
+  const DETECT_LANG = typeof detectLanguage === 'function' ? detectLanguage : window.detectLanguage;
+  const QR_FN = typeof QrEncode === 'function' ? QrEncode : (typeof window.QrEncode === 'function' ? window.QrEncode : null);
+
+  const STORAGE_KEY = 'dots-and-boxes-state-v1';
+  const GAME_ID = 'dots-and-boxes';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const $ = id => document.getElementById(id);
+
+  // App state
+  let rules = Engine.normalizeRules(Engine.DEFAULT_RULES);
+  let startState = null; // non-null for custom setup / imported setup
+  let state = Engine.createInitialState(rules);
+  let redoStack = [];
+  let mode = 'ai'; // 'ai' | 'local' | 'p2p' | 'study' | 'setup'
+  let level = 4;
+  let evalStrength = 6;
+  let humanSide = Engine.FIRST;
+  let evalOn = false;
+  let lastEval = null;
+  let assistMode = 'off'; // 'off' | 'both' | 'first' | 'second'
+  let boardTheme = 'paper';
+  let animOn = true;
+  let animatedPly = -1;
+  let aiTimer = null;
+
+  // Study mode state
+  let activeStudy = null;
+  let studyMoves = [];
+  let studyPly = 0;
+  let studyAutoTimer = null;
+  let studyGuess = false;
+  let studyTakeoverBackup = null;
+  let studyCat = 'all';
+
+  // Setup mode state
+  let setupState = null;
+
+  // Online P2P state
+  let p2pSession = null;
+  let p2pRole = null; // 'host' | 'guest' | 'spectator'
+  let p2pRoomCode = '';
+  let p2pHostSide = Engine.FIRST;
+  let p2pMatchId = '';
+  let p2pSpectators = 0;
+  let p2pDisconnected = false;
+  let p2pPendingAssist = null;
+  let p2pResignedWinner = 0;
+
+  // Localization helper
+  function getLang() {
+    const sel = $('language');
+    const v = sel ? sel.value : 'auto';
+    if (v && v !== 'auto' && MSGS[v]) return v;
+    return DETECT_LANG ? DETECT_LANG(navigator.languages, navigator.language) : 'en';
+  }
+
+  function t(key) {
+    const lang = getLang();
+    const pack = (MSGS && (MSGS[lang] || MSGS.en)) || {};
+    return pack[key] || (MSGS && MSGS.en && MSGS.en[key]) || key;
+  }
+
+  function sideName(side) {
+    return side === Engine.FIRST ? t('firstPlayer') : t('secondPlayer');
+  }
+
+  function sideInitial(side) {
+    const lang = getLang();
+    if (lang === 'zh-TW' || lang === 'zh-CN') return side === Engine.FIRST ? '先' : '後';
+    return side === Engine.FIRST ? '1' : '2';
+  }
+
+  function showToast(msg, anchorEl) {
+    const toast = $('appToast');
+    if (!toast) return;
+    toast.textContent = msg;
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {
+      toast.hidden = false;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = Math.round((vw - toast.offsetWidth) / 2);
+    let top = Math.round(vh - toast.offsetHeight - 28);
+    if (anchorEl && anchorEl.getBoundingClientRect) {
+      const r = anchorEl.getBoundingClientRect();
+      left = Math.max(12, Math.min(vw - toast.offsetWidth - 12, Math.round(r.left + r.width / 2 - toast.offsetWidth / 2)));
+      top = Math.max(12, Math.round(r.top - toast.offsetHeight - 8));
+      if (top < 12) top = Math.min(vh - toast.offsetHeight - 12, Math.round(r.bottom + 8));
+    }
+    toast.style.left = left + 'px';
+    toast.style.top = top + 'px';
+    clearTimeout(toast._tid);
+    toast._tid = setTimeout(() => {
+      try { toast.hidePopover(); } catch { toast.hidden = true; }
+    }, 2200);
+  }
+
+  function copyText(text, anchorEl) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast(t('copied'), anchorEl))
+        .catch(() => fallbackCopy(text, anchorEl));
+    } else {
+      fallbackCopy(text, anchorEl);
+    }
+  }
+
+  function fallbackCopy(text, anchorEl) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(t('copied'), anchorEl); } catch {}
+    ta.remove();
+  }
+
+  function renderQR(container, text) {
+    if (!container) return;
+    container.innerHTML = '';
+    if (typeof QR_FN !== 'function') return;
+    try {
+      const svg = QR_FN(text, 'svg', { ecc: 'medium', border: 2 });
+      if (typeof svg === 'string' && svg.includes('<svg')) {
+        container.innerHTML = svg;
+      }
+    } catch {}
+  }
+
+  // Persistence
+  function saveLocal() {
+    if (mode === 'p2p') return;
+    try {
+      const payload = {
+        rules,
+        mode: mode === 'study' || mode === 'setup' ? 'ai' : mode,
+        level,
+        evalStrength,
+        humanSide,
+        assistMode,
+        boardTheme,
+        animOn,
+        startFen: startState ? Engine.encodePosition(startState) : null,
+        moves: state.history.map(h => h.move)
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return false;
+      rules = Engine.normalizeRules(d.rules || Engine.DEFAULT_RULES);
+      level = Math.max(1, Math.min(6, Number(d.level) || 4));
+      evalStrength = Math.max(4, Math.min(6, Number(d.evalStrength) || 6));
+      humanSide = d.humanSide === Engine.SECOND ? Engine.SECOND : Engine.FIRST;
+      assistMode = P2P.VALID_ASSIST.includes(d.assistMode) ? d.assistMode : 'off';
+      if (['paper', 'sage', 'slate'].includes(d.boardTheme)) boardTheme = d.boardTheme;
+      if (typeof d.animOn === 'boolean') animOn = d.animOn;
+      mode = d.mode === 'local' ? 'local' : 'ai';
+      startState = d.startFen ? Engine.decodePosition(d.startFen) : null;
+      const replayed = Engine.replayMoves(Array.isArray(d.moves) ? d.moves : [], rules, startState);
+      if (replayed) {
+        state = replayed;
+        rules = replayed.rules;
+      } else {
+        state = Engine.createInitialState(rules);
+        startState = null;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function cancelAi() {
+    if (aiTimer) {
+      clearTimeout(aiTimer);
+      aiTimer = null;
+    }
+  }
+
+  function stopStudyAuto() {
+    if (studyAutoTimer) {
+      clearInterval(studyAutoTimer);
+      studyAutoTimer = null;
+      updateControls();
+    }
+  }
+
+  function ruleSummaryText(r) {
+    const parts = [`${r.size}×${r.size}`];
+    if (r.opening === 'icelandic') parts.push(t('shortIcelandic'));
+    else if (r.opening === 'cross') parts.push(t('shortCross'));
+    if (!r.extraTurn) parts.push(t('shortAlt'));
+    if (r.misere) parts.push(t('shortMisere'));
+    if (r.pieRule) parts.push('Pie');
+    if (parts.length === 1) parts.push(t('shortStandard'));
+    return parts.join(' · ');
+  }
+
+  function assistLabelText(m) {
+    if (m === 'both') return t('assistBoth');
+    if (m === 'first') return t('assistFirst');
+    if (m === 'second') return t('assistSecond');
+    return t('assistOff');
+  }
+
+  function canUseEvalNow() {
+    if (mode === 'local' || mode === 'p2p') {
+      if (assistMode === 'off') return false;
+      if (mode === 'p2p' && p2pRole === 'spectator') return true;
+      const mySide = mode === 'p2p'
+        ? (p2pRole === 'host' ? p2pHostSide : Engine.otherPlayer(p2pHostSide))
+        : state.turn;
+      if (assistMode === 'first' && mySide !== Engine.FIRST) return false;
+      if (assistMode === 'second' && mySide !== Engine.SECOND) return false;
+    }
+    return true;
+  }
+
+  function computeEvalIfNeeded() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    if (!evalOn || !activeSt || !canUseEvalNow()) {
+      lastEval = null;
+      return;
+    }
+    const useOpp = mode === 'ai' && level < 6;
+    lastEval = AI.evaluatePosition(activeSt, {
+      evalStrength,
+      opponentLevel: useOpp ? level : 6,
+      humanSide: useOpp ? humanSide : null
+    });
+  }
+
+  // Format exact diff label: e.g. 勝+5 / 和0 / 負3
+  function formatExactOutcome(advFirst) {
+    const lang = getLang();
+    const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+    if (advFirst === 0) return isZh ? (lang === 'zh-CN' ? '和0' : '和0') : 'D0';
+    if (advFirst > 0) return (isZh ? (lang === 'zh-CN' ? '先胜+' : '先勝+') : '1st W+') + advFirst;
+    return (isZh ? (lang === 'zh-CN' ? '后胜+' : '後勝+') : '2nd W+') + Math.abs(advFirst);
+  }
+
+  function formatExactForMove(advFirst, side) {
+    const lang = getLang();
+    const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+    const advSide = side === Engine.FIRST ? advFirst : -advFirst;
+    if (advSide === 0) return isZh ? '和0' : 'D0';
+    if (advSide > 0) return (isZh ? (lang === 'zh-CN' ? '胜+' : '勝+') : 'W+') + advSide;
+    return (isZh ? (lang === 'zh-CN' ? '负' : '負') : 'L') + Math.abs(advSide);
+  }
+
+  // Render SVG Board with Voronoi non-overlapping diamond hit regions
+  function renderBoard() {
+    const svg = $('boardSvg');
+    const wrap = $('boardWrap');
+    if (!svg || !wrap) return;
+
+    wrap.className = `board-wrap theme-${boardTheme}${animOn ? '' : ' no-anim'}`;
+
+    const activeSt = mode === 'setup' ? setupState : state;
+    const N = activeSt.size;
+    const g = Engine.getGeometry(N);
+
+    const VB = 560;
+    const pad = 48;
+    const cell = (VB - pad * 2) / N;
+    const strokeW = N <= 3 ? 11 : N === 4 ? 9.5 : N === 5 ? 8.5 : 7.2;
+    const dotR = N <= 3 ? 9 : N === 4 ? 8 : N === 5 ? 7 : 6;
+    const half = Math.min(cell * 0.44, pad * 0.85);
+    const eps = Math.min(dotR * 0.55, cell * 0.06);
+
+    const dotX = c => pad + c * cell;
+    const dotY = r => pad + r * cell;
+
+    const interactive = canHumanClickBoard();
+    const previewColor = activeSt.turn === Engine.FIRST ? 'var(--first)' : 'var(--second)';
+    const lastEdge = activeSt.lastMove && !activeSt.lastMove.isSwap ? activeSt.lastMove.move : -1;
+    const lastBoxes = new Set((activeSt.lastMove && activeSt.lastMove.scoredBoxes) || []);
+    const isFreshAnim = animOn && activeSt.ply === animatedPly;
+
+    // Eval badges map (top 3 moves)
+    const evalMap = new Map();
+    if (evalOn && lastEval && lastEval.topMoves && !activeSt.finished) {
+      lastEval.topMoves.slice(0, 3).forEach((m, idx) => {
+        if (m.move !== Engine.SWAP_MOVE) evalMap.set(m.move, { rank: idx + 1, item: m });
+      });
+    }
+
+    const frag = document.createDocumentFragment();
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    };
+
+    // 1. Coordinate labels (A..G top, 1..7 left)
+    for (let c = 0; c <= N; c++) {
+      const txt = mk('text', { x: dotX(c), y: 18, class: 'coord-label' });
+      txt.textContent = Engine.COLS[c];
+      frag.appendChild(txt);
+    }
+    for (let r = 0; r <= N; r++) {
+      const txt = mk('text', { x: 18, y: dotY(r), class: 'coord-label' });
+      txt.textContent = String(r + 1);
+      frag.appendChild(txt);
+    }
+
+    // 2. Boxes layer
+    const boxLayer = mk('g', { class: 'layer-boxes' });
+    for (let br = 0; br < N; br++) {
+      for (let bc = 0; bc < N; bc++) {
+        const b = br * N + bc;
+        const owner = activeSt.boxes[b];
+        const x = dotX(bc) + strokeW * 0.45;
+        const y = dotY(br) + strokeW * 0.45;
+        const w = cell - strokeW * 0.9;
+        const fill = owner === Engine.FIRST ? 'var(--first-soft)'
+          : owner === Engine.SECOND ? 'var(--second-soft)'
+            : 'transparent';
+        const be = g.boxEdges[b];
+        const isFull = Boolean(activeSt.edges[be[0]] && activeSt.edges[be[1]] && activeSt.edges[be[2]] && activeSt.edges[be[3]]);
+        const rect = mk('rect', {
+          x, y, width: w, height: w, rx: 8,
+          fill,
+          class: `box-fill${mode === 'setup' && isFull ? ' clickable-setup' : ''}${isFreshAnim && lastBoxes.has(b) ? ' anim-pop' : ''}`,
+          'data-box': b
+        });
+        if (mode === 'setup' && isFull) {
+          rect.addEventListener('click', () => onSetupBoxClick(b));
+        }
+        boxLayer.appendChild(rect);
+
+        if (owner === Engine.FIRST || owner === Engine.SECOND) {
+          const lbl = mk('text', {
+            x: dotX(bc) + cell / 2,
+            y: dotY(br) + cell / 2,
+            class: 'box-owner-text',
+            fill: owner === Engine.FIRST ? 'var(--first)' : 'var(--second)',
+            'font-size': Math.round(cell * 0.34)
+          });
+          lbl.textContent = sideInitial(owner);
+          boxLayer.appendChild(lbl);
+        }
+      }
+    }
+    frag.appendChild(boxLayer);
+
+    // 3. Edges layer (ghost guides + drawn edges + Voronoi diamond hit targets)
+    const edgeLayer = mk('g', { class: 'layer-edges' });
+    for (let e = 0; e < g.numEdges; e++) {
+      const info = g.edgeInfo[e];
+      const x1 = dotX(info.c1);
+      const y1 = dotY(info.r1);
+      const x2 = dotX(info.c2);
+      const y2 = dotY(info.r2);
+      const val = activeSt.edges[e];
+
+      const grp = mk('g', { class: 'edge-group', 'data-edge': e });
+
+      if (val === 0) {
+        // Subtle dashed guide line
+        grp.appendChild(mk('line', {
+          x1, y1, x2, y2,
+          'stroke-width': Math.max(2, strokeW * 0.25),
+          class: 'edge-ghost'
+        }));
+        // Hover preview line
+        grp.appendChild(mk('line', {
+          x1, y1, x2, y2,
+          stroke: previewColor,
+          'stroke-width': strokeW,
+          'stroke-dasharray': `${strokeW} ${strokeW * 0.9}`,
+          class: 'edge-preview'
+        }));
+      } else {
+        if (e === lastEdge && mode !== 'setup') {
+          grp.appendChild(mk('line', {
+            x1, y1, x2, y2,
+            'stroke-width': strokeW + 7,
+            class: 'edge-last-halo'
+          }));
+        }
+        const cls = val === Engine.FIRST ? 'first' : val === Engine.SECOND ? 'second' : 'neutral';
+        grp.appendChild(mk('line', {
+          x1, y1, x2, y2,
+          'stroke-width': strokeW,
+          class: `edge-line ${cls}${e === lastEdge && mode !== 'setup' ? ' last-move' : ''}${isFreshAnim && e === lastEdge ? ' anim-pop' : ''}`
+        }));
+      }
+
+      // Voronoi non-overlapping diamond hit area
+      const canClickEdge = mode === 'setup' || (interactive && val === 0);
+      if (canClickEdge) {
+        let pts;
+        if (info.dir === 'H') {
+          const mx = (x1 + x2) / 2;
+          pts = `${x1 + eps},${y1} ${mx},${y1 - half} ${x2 - eps},${y2} ${mx},${y1 + half}`;
+        } else {
+          const my = (y1 + y2) / 2;
+          pts = `${x1},${y1 + eps} ${x1 + half},${my} ${x2},${y2 - eps} ${x1 - half},${my}`;
+        }
+        const hit = mk('polygon', {
+          points: pts,
+          class: 'edge-hit',
+          role: 'button',
+          tabindex: '0',
+          'aria-label': info.notation,
+          'data-edge': e
+        });
+        hit.addEventListener('click', () => onEdgeClick(e));
+        hit.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            onEdgeClick(e);
+          }
+        });
+        grp.appendChild(hit);
+      }
+
+      edgeLayer.appendChild(grp);
+    }
+    frag.appendChild(edgeLayer);
+
+    // 4. Dots layer (always crisp on top of edges)
+    const dotLayer = mk('g', { class: 'layer-dots' });
+    for (let r = 0; r <= N; r++) {
+      for (let c = 0; c <= N; c++) {
+        dotLayer.appendChild(mk('circle', {
+          cx: dotX(c),
+          cy: dotY(r),
+          r: dotR,
+          class: 'grid-dot'
+        }));
+      }
+    }
+    frag.appendChild(dotLayer);
+
+    // 5. Eval top-move badges overlay
+    if (evalMap.size > 0) {
+      const evalLayer = mk('g', { class: 'layer-eval' });
+      for (const [e, meta] of evalMap.entries()) {
+        const info = g.edgeInfo[e];
+        const mx = (dotX(info.c1) + dotX(info.c2)) / 2;
+        const my = (dotY(info.r1) + dotY(info.r2)) / 2;
+        const label = meta.rank === 1 ? '★' : `#${meta.rank}`;
+        const bgColor = meta.rank === 1 ? '#2f6f4e' : '#576574';
+        evalLayer.appendChild(mk('rect', {
+          x: mx - 13, y: my - 10, width: 26, height: 20,
+          fill: bgColor,
+          class: 'edge-eval-badge-bg'
+        }));
+        const txt = mk('text', { x: mx, y: my, class: 'edge-eval-badge-text' });
+        txt.textContent = label;
+        evalLayer.appendChild(txt);
+      }
+      frag.appendChild(evalLayer);
+    }
+
+    svg.innerHTML = '';
+    svg.appendChild(frag);
+    animatedPly = -1;
+  }
+
+  function canHumanClickBoard() {
+    if (mode === 'setup') return true;
+    if (mode === 'study') return studyGuess && studyPly < studyMoves.length;
+    if (state.finished) return false;
+    if (mode === 'ai') return state.turn === humanSide && !aiTimer;
+    if (mode === 'local') return true;
+    if (mode === 'p2p') {
+      if (p2pRole === 'spectator' || !p2pSession || !p2pSession.isOpen() || p2pDisconnected) return false;
+      const mySide = p2pRole === 'host' ? p2pHostSide : Engine.otherPlayer(p2pHostSide);
+      return state.turn === mySide;
+    }
+    return false;
+  }
+
+  function renderStatus() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    $('firstScore').textContent = String(activeSt.scores[Engine.FIRST]);
+    $('secondScore').textContent = String(activeSt.scores[Engine.SECOND]);
+    $('rulePill').textContent = ruleSummaryText(activeSt.rules);
+
+    // Mode badge
+    const badge = $('modeBadge');
+    if (mode === 'ai') badge.textContent = t('modeAi');
+    else if (mode === 'local') badge.textContent = t('modeLocal');
+    else if (mode === 'study') badge.textContent = t('modeStudy');
+    else if (mode === 'setup') badge.textContent = t('modeSetup');
+    else if (mode === 'p2p') badge.textContent = p2pRole === 'spectator' ? t('modeSpectator') : t('modeOnline');
+
+    // Turn status
+    const ts = $('turnStatus');
+    if (mode === 'setup') {
+      ts.textContent = `${t('setupTurnPrefix')}: ${sideName(setupState.turn)}`;
+      $('setupTurnBtn').textContent = `${t('setupTurnPrefix')}: ${sideName(setupState.turn)}`;
+      $('setupEdgesCount').textContent = String(setupState.edgesRemaining);
+    } else if (p2pResignedWinner) {
+      ts.textContent = `${sideName(p2pResignedWinner)} ${t('winsByResign')}`;
+    } else if (activeSt.finished) {
+      if (activeSt.winner === 0) ts.textContent = t('drawResult');
+      else ts.textContent = `${sideName(activeSt.winner)} ${t('winsResult')}`;
+    } else {
+      const extra = activeSt.lastMove && activeSt.lastMove.extraTurn && activeSt.lastMove.player === activeSt.turn
+        ? ` (${t('extraTurnTag')})`
+        : '';
+      ts.textContent = `${sideName(activeSt.turn)} ${t('toMove')}${extra}`;
+    }
+
+    // Pie bar
+    const pieBar = $('pieBar');
+    const showPie = mode !== 'setup' && mode !== 'study' && Engine.canPieSwap(state) && canHumanClickBoard();
+    pieBar.hidden = !showPie;
+    if (showPie && evalOn && lastEval) {
+      const swapCand = lastEval.topMoves.find(m => m.move === Engine.SWAP_MOVE);
+      $('pieEvalTag').textContent = swapCand ? `${t('evalSwapHint')}: ${Math.round((1 - swapCand.winRateFirst) * 100)}%` : '';
+    } else if ($('pieEvalTag')) {
+      $('pieEvalTag').textContent = '';
+    }
+
+    // Exact banner
+    const exactBanner = $('exactBanner');
+    exactBanner.hidden = !(evalOn && lastEval && lastEval.exact && !activeSt.finished);
+
+    // Eval summary card
+    const es = $('evalSummary');
+    if (evalOn && lastEval) {
+      es.hidden = false;
+      const pct1 = Math.round(lastEval.winRateFirst * 100);
+      const pct2 = 100 - pct1;
+      const isOppAdj = mode === 'ai' && level < 6 && !(lastEval.exact && activeSt.edgesRemaining <= 6);
+      const headline = lastEval.exact
+        ? `${t('exactTag')}: ${formatExactOutcome(lastEval.exactAdvantageFirst)}`
+        : `${sideName(Engine.FIRST)} ${pct1}% · ${sideName(Engine.SECOND)} ${pct2}%${isOppAdj ? ` (vs Lv.${level})` : ''}`;
+      const chips = (lastEval.topMoves || []).slice(0, 4).map((m, idx) => {
+        const valStr = lastEval.exact
+          ? formatExactForMove(m.exactDiffFirst * (activeSt.rules.misere ? -1 : 1), activeSt.turn)
+          : `${Math.round((activeSt.turn === Engine.FIRST ? m.winRateFirst : 1 - m.winRateFirst) * 100)}%`;
+        return `<span class="eval-chip">${idx === 0 ? '★ ' : ''}${m.notation} (${valStr})</span>`;
+      }).join('');
+      es.innerHTML = `
+        <div class="eval-top-row"><span>${headline}</span></div>
+        <div class="eval-bar"><div class="eval-bar-fill" style="width:${pct1}%"></div></div>
+        <div class="eval-moves-row">${chips}</div>
+      `;
+    } else {
+      es.hidden = true;
+    }
+
+    // Setup / Study / Return bars
+    $('setupBar').hidden = mode !== 'setup';
+    $('studyBar').hidden = mode !== 'study';
+    $('returnStudyWrap').hidden = !(mode !== 'study' && studyTakeoverBackup);
+
+    if (mode === 'study' && activeStudy) {
+      const lang = getLang();
+      $('studyTitle').textContent = Classics.getTitle(activeStudy, lang);
+      $('studyProgress').textContent = `${studyPly} / ${studyMoves.length}`;
+      const note = Classics.getNote(activeStudy, studyPly, lang);
+      $('studySummary').textContent = note || Classics.getSummary(activeStudy, lang);
+      $('studyAutoBtn').textContent = studyAutoTimer ? t('studyPause') : t('studyPlay');
+      $('studyGuessBtn').classList.toggle('active', studyGuess);
+    }
+
+    // P2P Banner
+    const p2pB = $('p2pBanner');
+    p2pB.hidden = mode !== 'p2p';
+    if (mode === 'p2p') {
+      const specBadge = $('p2pSpecBadge');
+      if (p2pSpectators > 0) {
+        specBadge.hidden = false;
+        specBadge.textContent = `${t('spectators')}: ${p2pSpectators}`;
+      } else {
+        specBadge.hidden = true;
+      }
+      $('p2pResignBtn').hidden = p2pRole === 'spectator' || state.finished || Boolean(p2pResignedWinner);
+    }
+  }
+
+  function renderMoveList() {
+    const list = $('moveList');
+    const badge = $('moveCountBadge');
+    if (!list) return;
+    const total = state.history.length + redoStack.length;
+    badge.textContent = String(state.history.length);
+
+    if (total === 0) {
+      list.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:8px;text-align:center;font-size:0.84rem">${t('noMovesYet')}</div>`;
+      return;
+    }
+
+    // Build combined timeline (played + redo future)
+    const allRecs = state.history.slice();
+    for (let i = redoStack.length - 1; i >= 0; i--) {
+      allRecs.push(redoStack[i].rec);
+    }
+
+    const frag = document.createDocumentFragment();
+    allRecs.forEach((rec, idx) => {
+      const ply = idx + 1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `move-item${ply === state.history.length ? ' active' : ''}`;
+      const pCls = rec.player === Engine.FIRST ? 'p1' : 'p2';
+      const scoreTag = rec.scoredBoxes && rec.scoredBoxes.length > 0
+        ? `+${rec.scoredBoxes.length}${rec.extraTurn ? '↻' : ''}`
+        : '';
+      btn.innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:5px;min-width:0">
+          <span class="mv-side ${pCls}"></span>
+          <span>${ply}. ${rec.notation}</span>
+        </span>
+        <span class="mv-tag">${scoreTag}</span>
+      `;
+      btn.addEventListener('click', () => jumpToPly(ply));
+      frag.appendChild(btn);
+    });
+
+    list.innerHTML = '';
+    list.appendChild(frag);
+    const activeEl = list.querySelector('.move-item.active');
+    if (activeEl && activeEl.scrollIntoView) {
+      activeEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function updateControls() {
+    const inP2p = mode === 'p2p';
+    const isSpec = inP2p && p2pRole === 'spectator';
+    $('undoBtn').disabled = mode === 'setup' || mode === 'study' || isSpec || state.history.length === 0;
+    $('forwardBtn').disabled = mode === 'setup' || mode === 'study' || inP2p || redoStack.length === 0;
+    $('swapBtn').disabled = mode !== 'ai';
+    $('aiMoveBtn').disabled = mode === 'setup' || mode === 'study' || inP2p || state.finished || Boolean(aiTimer);
+    $('evalBtn').classList.toggle('active', evalOn);
+    $('evalBtn').disabled = !canUseEvalNow();
+    $('levelSelect').value = String(level);
+    $('evalStrength').value = String(evalStrength);
+    $('animToggleBtn').textContent = animOn ? t('animOn') : t('animOff');
+
+    document.querySelectorAll('.theme-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.theme === boardTheme);
+    });
+  }
+
+  function renderAll() {
+    computeEvalIfNeeded();
+    renderBoard();
+    renderStatus();
+    renderMoveList();
+    updateControls();
+  }
+
+  // Move Execution
+  function commitMove(move, fromRemote = false) {
+    if (!Engine.isLegalMove(state, move)) return false;
+    const prevSeq = state.ply;
+    const mover = state.turn;
+    const next = Engine.applyMove(state, move);
+    if (!next) return false;
+
+    state = next;
+    redoStack = [];
+    animatedPly = state.ply;
+
+    if (mode === 'p2p' && !fromRemote && p2pSession) {
+      const pkt = {
+        type: 'move',
+        seq: prevSeq,
+        player: mover,
+        move,
+        rulesKey: Engine.rulesKey(state.rules),
+        matchId: p2pMatchId
+      };
+      p2pSession.send(pkt);
+      if (p2pRole === 'host') p2pSession.sendToSpectators(pkt);
+    }
+
+    saveLocal();
+    renderAll();
+    maybeScheduleAi();
+    return true;
+  }
+
+  function onEdgeClick(edge) {
+    if (mode === 'setup') {
+      onSetupEdgeClick(edge);
+      return;
+    }
+    if (mode === 'study') {
+      if (!studyGuess || studyPly >= studyMoves.length) return;
+      const expected = studyMoves[studyPly];
+      if (edge === expected) {
+        stepStudy(1);
+        showToast(t('guessCorrect'), $('boardWrap'));
+      } else {
+        showToast(`${t('guessWrong')} (${Engine.formatMove(state.size, expected)})`, $('boardWrap'));
+      }
+      return;
+    }
+    if (!canHumanClickBoard()) return;
+    commitMove(edge, false);
+  }
+
+  function maybeScheduleAi() {
+    cancelAi();
+    if (mode !== 'ai' || state.finished) return;
+    if (state.turn === humanSide) return;
+    const delay = animOn ? 220 : 40;
+    aiTimer = setTimeout(() => {
+      aiTimer = null;
+      if (mode !== 'ai' || state.finished || state.turn === humanSide) return;
+      const move = AI.chooseMove(state, level);
+      if (move !== null && move !== undefined) {
+        commitMove(move, false);
+      }
+    }, delay);
+  }
+
+  // Undo / Forward / Jump
+  function doUndo() {
+    cancelAi();
+    if (state.history.length === 0) return;
+
+    if (mode === 'p2p') {
+      if (!p2pSession || p2pRole === 'spectator') return;
+      const seq = state.ply;
+      const prev = Engine.undoMove(state);
+      if (!prev) return;
+      state = prev;
+      redoStack = [];
+      const pkt = { type: 'undo', seq, matchId: p2pMatchId };
+      p2pSession.send(pkt);
+      if (p2pRole === 'host') p2pSession.sendToSpectators(pkt);
+      renderAll();
+      return;
+    }
+
+    // In vs AI mode, undo back to human's turn if AI just moved
+    const stepBack = () => {
+      const rec = state.history[state.history.length - 1];
+      const prev = Engine.undoMove(state);
+      if (!prev) return false;
+      redoStack.push({ move: rec.move, rec });
+      state = prev;
+      return true;
+    };
+
+    stepBack();
+    if (mode === 'ai') {
+      while (state.history.length > 0 && state.turn !== humanSide) {
+        stepBack();
+      }
+    }
+    saveLocal();
+    renderAll();
+  }
+
+  function doForward() {
+    cancelAi();
+    if (redoStack.length === 0 || mode === 'p2p') return;
+    const item = redoStack.pop();
+    const next = Engine.applyMove(state, item.move);
+    if (!next) return;
+    state = next;
+    animatedPly = state.ply;
+    saveLocal();
+    renderAll();
+  }
+
+  function jumpToPly(targetPly) {
+    if (mode === 'p2p' || mode === 'setup') return;
+    if (mode === 'study') {
+      setStudyPly(targetPly);
+      return;
+    }
+    cancelAi();
+    while (state.history.length > targetPly) {
+      const rec = state.history[state.history.length - 1];
+      const prev = Engine.undoMove(state);
+      if (!prev) break;
+      redoStack.push({ move: rec.move, rec });
+      state = prev;
+    }
+    while (state.history.length < targetPly && redoStack.length > 0) {
+      const item = redoStack.pop();
+      const next = Engine.applyMove(state, item.move);
+      if (!next) break;
+      state = next;
+    }
+    saveLocal();
+    renderAll();
+  }
+
+  function triggerAiMoveOnce() {
+    if (state.finished || mode === 'p2p' || mode === 'setup' || mode === 'study') return;
+    cancelAi();
+    const lv = mode === 'ai' ? level : evalStrength;
+    const move = AI.chooseMove(state, lv);
+    if (move !== null && move !== undefined) {
+      commitMove(move, false);
+    }
+  }
+
+  // New Game
+  function startNewGame(customStart = null) {
+    cancelAi();
+    stopStudyAuto();
+    p2pResignedWinner = 0;
+    startState = customStart ? Engine.cloneState(customStart) : null;
+    if (startState) rules = Engine.normalizeRules(startState.rules);
+    state = startState ? Engine.cloneState(startState) : Engine.createInitialState(rules);
+    redoStack = [];
+    animatedPly = -1;
+
+    if (mode === 'p2p' && p2pSession && p2pRole === 'host') {
+      p2pMatchId = 'm_' + Date.now().toString(36);
+      const pkt = {
+        type: 'newGame',
+        hostSide: p2pHostSide,
+        rules,
+        startFen: startState ? Engine.encodePosition(startState) : null,
+        assistMode,
+        matchId: p2pMatchId
+      };
+      p2pSession.send(pkt);
+      p2pSession.sendToSpectators(pkt);
+    }
+
+    saveLocal();
+    renderAll();
+    maybeScheduleAi();
+  }
+
+  // Setup Mode
+  function enterSetupMode() {
+    cancelAi();
+    stopStudyAuto();
+    closeP2pIfActive();
+    mode = 'setup';
+    setupState = Engine.cloneState(state);
+    setupState.history = [];
+    setupState.lastMove = null;
+    renderAll();
+  }
+
+  function recomputeSetupBoxes(st) {
+    const g = Engine.getGeometry(st.size);
+    let rem = 0;
+    for (let e = 0; e < g.numEdges; e++) if (st.edges[e] === 0) rem++;
+    st.edgesRemaining = rem;
+    st.scores = [0, 0, 0];
+    for (let b = 0; b < g.numBoxes; b++) {
+      const be = g.boxEdges[b];
+      const full = Boolean(st.edges[be[0]] && st.edges[be[1]] && st.edges[be[2]] && st.edges[be[3]]);
+      if (!full) {
+        st.boxes[b] = 0;
+      } else {
+        if (st.boxes[b] !== Engine.FIRST && st.boxes[b] !== Engine.SECOND) {
+          st.boxes[b] = st.turn;
+        }
+        st.scores[st.boxes[b]] += 1;
+      }
+    }
+    st.finished = rem === 0;
+    st.winner = st.finished ? Engine.computeWinner(st.scores, st.rules) : 0;
+  }
+
+  function onSetupEdgeClick(e) {
+    if (!setupState) return;
+    setupState.edges[e] = setupState.edges[e] === 0 ? 3 : 0;
+    recomputeSetupBoxes(setupState);
+    renderAll();
+  }
+
+  function onSetupBoxClick(b) {
+    if (!setupState) return;
+    const g = Engine.getGeometry(setupState.size);
+    const be = g.boxEdges[b];
+    if (!(setupState.edges[be[0]] && setupState.edges[be[1]] && setupState.edges[be[2]] && setupState.edges[be[3]])) return;
+    setupState.boxes[b] = setupState.boxes[b] === Engine.FIRST ? Engine.SECOND : Engine.FIRST;
+    recomputeSetupBoxes(setupState);
+    renderAll();
+  }
+
+  // Study Mode
+  function openStudyDialog() {
+    renderStudyList();
+    $('studyDialog').showModal();
+  }
+
+  function renderStudyList() {
+    const q = ($('studySearch').value || '').trim().toLowerCase();
+    const lang = getLang();
+    const list = $('studyList');
+    list.innerHTML = '';
+
+    Classics.STUDIES.forEach(s => {
+      if (studyCat !== 'all' && s.category !== studyCat) return;
+      const title = Classics.getTitle(s, lang);
+      const summary = Classics.getSummary(s, lang);
+      if (q && !title.toLowerCase().includes(q) && !summary.toLowerCase().includes(q)) return;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'study-card';
+      card.innerHTML = `<strong>${title}</strong><span>${summary}</span>`;
+      card.addEventListener('click', () => {
+        $('studyDialog').close();
+        loadStudy(s);
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function loadStudy(study) {
+    cancelAi();
+    stopStudyAuto();
+    closeP2pIfActive();
+    activeStudy = study;
+    rules = Engine.normalizeRules(study.rules);
+    studyMoves = study.moves.map(tok => Engine.parseMove(rules.size, tok)).filter(m => m !== null);
+    studyPly = 0;
+    studyGuess = false;
+    studyTakeoverBackup = null;
+    mode = 'study';
+    startState = null;
+    state = Engine.createInitialState(rules);
+    redoStack = [];
+    renderAll();
+  }
+
+  function setStudyPly(target) {
+    if (!activeStudy) return;
+    studyPly = Math.max(0, Math.min(studyMoves.length, target));
+    const sliced = studyMoves.slice(0, studyPly);
+    state = Engine.replayMoves(sliced, rules, null) || Engine.createInitialState(rules);
+    redoStack = [];
+    animatedPly = state.ply;
+    renderAll();
+  }
+
+  function stepStudy(delta) {
+    setStudyPly(studyPly + delta);
+    if (studyPly >= studyMoves.length) stopStudyAuto();
+  }
+
+  function takeoverFromStudy() {
+    if (!activeStudy) return;
+    stopStudyAuto();
+    studyTakeoverBackup = { study: activeStudy, ply: studyPly };
+    mode = 'ai';
+    humanSide = state.turn;
+    startState = null;
+    redoStack = [];
+    renderAll();
+    showToast(t('studyTakeoverToast'), $('boardWrap'));
+  }
+
+  function returnToStudy() {
+    if (!studyTakeoverBackup) return;
+    const { study, ply } = studyTakeoverBackup;
+    loadStudy(study);
+    setStudyPly(ply);
+  }
+
+  // Share & Save/Load
+  function buildShareUrl(forSetup = false) {
+    const base = window.location.origin + window.location.pathname;
+    if (mode === 'p2p' && p2pRoomCode) {
+      return `${base}?room=${encodeURIComponent(p2pRoomCode)}`;
+    }
+    const target = forSetup && setupState ? setupState : state;
+    const code = Engine.encodePosition(target);
+    const param = forSetup ? 'setup' : 'pos';
+    return `${base}?${param}=${encodeURIComponent(code)}`;
+  }
+
+  function openShareDialog(forSetup = false) {
+    const url = buildShareUrl(forSetup);
+    $('shareUrlInput').value = url;
+    renderQR($('shareQrSvg'), url);
+    $('shareDialog').showModal();
+  }
+
+  function openIoDialog() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    $('ioPosOutput').value = Engine.encodePosition(activeSt);
+    $('ioRecOutput').value = Engine.exportTranscript(activeSt, startState);
+    $('ioImportInput').value = '';
+    $('ioDialog').showModal();
+  }
+
+  function downloadRecordTxt() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    const text = Engine.exportTranscript(activeSt, startState);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', `dots-and-boxes-${Engine.rulesKey(activeSt.rules)}.txt`);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t('downloaded'), $('ioDownloadBtn'));
+  }
+
+  function handleImport() {
+    const raw = $('ioImportInput').value;
+    const parsed = Engine.importTranscript(raw, rules);
+    if (!parsed) {
+      showToast(t('importError'), $('ioImportBtn'));
+      return;
+    }
+    cancelAi();
+    stopStudyAuto();
+    closeP2pIfActive();
+    rules = Engine.normalizeRules(parsed.rules);
+    startState = parsed.startState ? Engine.cloneState(parsed.startState) : null;
+    state = parsed.state;
+    redoStack = [];
+    if (mode === 'setup' || mode === 'study') mode = 'ai';
+    $('ioDialog').close();
+    saveLocal();
+    renderAll();
+    showToast(t('importSuccess'), $('ioBtn'));
+  }
+
+  // Online P2P
+  function closeP2pIfActive() {
+    if (p2pSession) {
+      p2pSession.close();
+      p2pSession = null;
+    }
+    p2pRole = null;
+    p2pRoomCode = '';
+    p2pSpectators = 0;
+    p2pDisconnected = false;
+    p2pPendingAssist = null;
+    p2pResignedWinner = 0;
+  }
+
+  function syncStateToPeer(sendFn, asSpectator = false) {
+    sendFn({
+      type: 'sync',
+      hostSide: p2pHostSide,
+      rules,
+      startFen: startState ? Engine.encodePosition(startState) : null,
+      moves: state.history.map(h => h.move),
+      spectator: asSpectator,
+      assistMode,
+      matchId: p2pMatchId
+    });
+  }
+
+  function startHostRoom() {
+    if (!P2P.createRoom) {
+      showToast(t('roomError'), $('createRoomBtn'));
+      return;
+    }
+    cancelAi();
+    stopStudyAuto();
+    closeP2pIfActive();
+
+    p2pRoomCode = P2P.generateRoomCode();
+    p2pRole = 'host';
+    p2pHostSide = Engine.FIRST;
+    p2pMatchId = 'm_' + Date.now().toString(36);
+    mode = 'p2p';
+    startState = null;
+    state = Engine.createInitialState(rules);
+    redoStack = [];
+
+    $('roomCodeDisplay').textContent = p2pRoomCode;
+    $('roomQrWrap').hidden = false;
+    renderQR($('roomQrSvg'), buildShareUrl(false));
+    $('p2pStatusText').textContent = `${t('roomWaiting')} #${p2pRoomCode}`;
+
+    p2pSession = P2P.createRoom(GAME_ID, p2pRoomCode, {
+      onStatus: (st, detail) => onP2pStatus(st, detail),
+      onMessage: pkt => onP2pMessage(pkt),
+      onSpectator: (ev, count, sendOne) => {
+        p2pSpectators = count;
+        if (ev === 'joined' && sendOne) syncStateToPeer(sendOne, true);
+        renderStatus();
+      }
+    });
+    renderAll();
+  }
+
+  function joinRemoteRoom(rawCode) {
+    if (!P2P.joinRoom) {
+      showToast(t('roomError'), $('joinRoomBtn'));
+      return;
+    }
+    const code = P2P.sanitizeRoomCode(rawCode);
+    if (code.length < 4) {
+      showToast(t('invalidRoomCode'), $('joinRoomBtn'));
+      return;
+    }
+    cancelAi();
+    stopStudyAuto();
+    closeP2pIfActive();
+
+    p2pRoomCode = code;
+    p2pRole = 'guest';
+    mode = 'p2p';
+    $('modeDialog').close();
+    $('p2pStatusText').textContent = `${t('roomConnecting')} #${code}...`;
+
+    p2pSession = P2P.joinRoom(GAME_ID, code, {
+      onStatus: (st, detail) => onP2pStatus(st, detail),
+      onMessage: pkt => onP2pMessage(pkt)
+    });
+    renderAll();
+  }
+
+  function onP2pStatus(status, detail) {
+    const el = $('p2pStatusText');
+    if (status === 'waiting') {
+      el.textContent = `${t('roomWaiting')} #${p2pRoomCode}`;
+    } else if (status === 'connecting' || status === 'signaling') {
+      el.textContent = `${t('roomConnecting')} #${p2pRoomCode}...`;
+    } else if (status === 'connected') {
+      p2pDisconnected = false;
+      el.textContent = `${t('roomConnected')} #${p2pRoomCode}`;
+      if (p2pRole === 'host' && p2pSession) {
+        syncStateToPeer(obj => p2pSession.send(obj), false);
+      }
+    } else if (status === 'disconnected') {
+      p2pDisconnected = true;
+      el.textContent = navigator.onLine === false ? t('localDisconnected') : t('opponentDisconnected');
+    } else if (status === 'error') {
+      el.textContent = `${t('roomError')}: ${detail || ''}`;
+    }
+    renderStatus();
+    updateControls();
+  }
+
+  function onP2pMessage(pkt) {
+    const expectedRemote = p2pRole === 'host'
+      ? Engine.otherPlayer(p2pHostSide)
+      : (p2pRole === 'guest' ? p2pHostSide : null);
+
+    const res = P2P.validatePacket(state, pkt, {
+      fromSpectator: false,
+      matchId: p2pMatchId,
+      expectedRemotePlayer: expectedRemote
+    }, Engine);
+
+    if (!res.ok) return;
+
+    if (res.kind === 'sync' || res.kind === 'newGame') {
+      rules = res.rules;
+      startState = res.startState;
+      state = res.state;
+      redoStack = [];
+      p2pHostSide = res.hostSide;
+      if (res.matchId) p2pMatchId = res.matchId;
+      if (res.assistMode !== undefined) assistMode = res.assistMode;
+      if (res.spectator) p2pRole = 'spectator';
+      p2pResignedWinner = 0;
+      renderAll();
+    } else if (res.kind === 'move') {
+      state = res.state;
+      redoStack = [];
+      animatedPly = state.ply;
+      if (p2pRole === 'host' && p2pSession) p2pSession.sendToSpectators(pkt);
+      renderAll();
+    } else if (res.kind === 'undo') {
+      state = res.state;
+      redoStack = [];
+      if (p2pRole === 'host' && p2pSession) p2pSession.sendToSpectators(pkt);
+      renderAll();
+    } else if (res.kind === 'resign') {
+      p2pResignedWinner = res.winner;
+      if (p2pRole === 'host' && p2pSession) p2pSession.sendToSpectators(pkt);
+      renderAll();
+    } else if (res.kind === 'assist_req') {
+      p2pPendingAssist = { assistMode: res.assistMode, reqId: res.reqId };
+      $('assistReqTarget').textContent = assistLabelText(res.assistMode);
+      $('assistReqDialog').showModal();
+    } else if (res.kind === 'assist_res') {
+      const waitDlg = $('assistWaitDialog');
+      if (waitDlg && waitDlg.open) waitDlg.close();
+      if (res.accept) {
+        assistMode = res.assistMode;
+        $('optAssist').value = assistMode;
+        if (!canUseEvalNow()) evalOn = false;
+        showToast(t('assistAccepted'), $('modeBtn'));
+      } else {
+        $('optAssist').value = assistMode;
+        showToast(t('assistDeclined'), $('modeBtn'));
+      }
+      renderAll();
+    }
+  }
+
+  function requestAssistChange(newMode) {
+    if (mode !== 'p2p') {
+      assistMode = newMode;
+      if (!canUseEvalNow()) evalOn = false;
+      saveLocal();
+      renderAll();
+      return;
+    }
+    if (!p2pSession || !p2pSession.isOpen() || p2pRole === 'spectator') {
+      $('optAssist').value = assistMode;
+      return;
+    }
+    const reqId = 'ar_' + Date.now().toString(36);
+    p2pSession.send({ type: 'assist_req', assistMode: newMode, reqId, matchId: p2pMatchId });
+    $('assistWaitDialog').showModal();
+  }
+
+  // Populate Mode Dialog form from current rules
+  function syncModeDialogForm() {
+    $('optSize').value = String(rules.size);
+    $('optOpening').value = rules.opening;
+    $('optExtraTurn').value = rules.extraTurn ? '1' : '0';
+    $('optMisere').value = rules.misere ? '1' : '0';
+    $('optPie').value = rules.pieRule ? '1' : '0';
+    $('optAssist').value = assistMode;
+
+    const presetId = Engine.detectPreset(rules);
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === presetId);
+    });
+    document.querySelectorAll('.mode-opt').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+  }
+
+  function renderHelpRules() {
+    const el = $('helpRulesContent');
+    if (!el) return;
+    el.innerHTML = `
+      <h3>${t('helpRulesHeading')}</h3>
+      <p>${t('helpRulesBody1')}</p>
+      <p>${t('helpRulesBody2')}</p>
+      <h3>${t('helpVariantsHeading')}</h3>
+      <p>${t('helpVariantsBody')}</p>
+      <h3>${t('helpEvalHeading')}</h3>
+      <p>${t('helpEvalBody')}</p>
+    `;
+  }
+
+  function applyTranslations() {
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const key = el.getAttribute('data-text');
+      if (key) el.textContent = t(key);
+    });
+    const titleText = t('title');
+    if (titleText) document.title = titleText;
+    const otherLink = $('otherAppsLink');
+    if (otherLink) {
+      otherLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
+    }
+    renderHelpRules();
+    renderAll();
+  }
+
+  function populateLanguageSelect() {
+    const sel = $('language');
+    if (!sel || !MSGS) return;
+    sel.innerHTML = '';
+    const autoOpt = document.createElement('option');
+    autoOpt.value = 'auto';
+    autoOpt.textContent = t('autoDetect');
+    sel.appendChild(autoOpt);
+    for (const [code, pack] of Object.entries(MSGS)) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = pack.languageName || code;
+      sel.appendChild(opt);
+    }
+    const saved = localStorage.getItem('dots-and-boxes-lang');
+    sel.value = saved && (saved === 'auto' || MSGS[saved]) ? saved : 'auto';
+    sel.addEventListener('change', () => {
+      localStorage.setItem('dots-and-boxes-lang', sel.value);
+      const firstOpt = sel.querySelector('option[value="auto"]');
+      if (firstOpt) firstOpt.textContent = t('autoDetect');
+      document.documentElement.lang = getLang();
+      applyTranslations();
+    });
+    document.documentElement.lang = getLang();
+  }
+
+  function handleUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const room = params.get('room');
+    const setup = params.get('setup');
+    const pos = params.get('pos');
+
+    if (room) {
+      joinRemoteRoom(room);
+      return true;
+    }
+    if (setup || pos) {
+      const decoded = Engine.decodePosition(setup || pos);
+      if (decoded) {
+        rules = decoded.rules;
+        startState = Engine.cloneState(decoded);
+        state = Engine.cloneState(decoded);
+        redoStack = [];
+        mode = 'ai';
+        humanSide = state.turn;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function bindEvents() {
+    // Close dialog buttons
+    document.querySelectorAll('.close-dialog').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dlg = btn.closest('dialog');
+        if (dlg && dlg.open) dlg.close();
+      });
+    });
+
+    $('levelSelect').addEventListener('change', e => {
+      level = Math.max(1, Math.min(6, Number(e.target.value) || 4));
+      saveLocal();
+      renderAll();
+    });
+
+    $('evalStrength').addEventListener('change', e => {
+      evalStrength = Math.max(4, Math.min(6, Number(e.target.value) || 6));
+      saveLocal();
+      renderAll();
+    });
+
+    $('shareBtn').addEventListener('click', () => openShareDialog(mode === 'setup'));
+    $('helpBtn').addEventListener('click', () => $('helpDialog').showModal());
+
+    $('undoBtn').addEventListener('click', doUndo);
+    $('forwardBtn').addEventListener('click', doForward);
+    $('swapBtn').addEventListener('click', () => {
+      if (mode !== 'ai') return;
+      humanSide = Engine.otherPlayer(humanSide);
+      saveLocal();
+      renderAll();
+      maybeScheduleAi();
+    });
+
+    $('evalBtn').addEventListener('click', () => {
+      if (!canUseEvalNow()) return;
+      evalOn = !evalOn;
+      renderAll();
+    });
+
+    $('newGameBtn').addEventListener('click', () => {
+      if (mode === 'study' || mode === 'setup') mode = 'ai';
+      studyTakeoverBackup = null;
+      startNewGame(null);
+    });
+
+    $('modeBtn').addEventListener('click', () => {
+      syncModeDialogForm();
+      $('modeDialog').showModal();
+    });
+
+    $('rulePill').addEventListener('click', () => {
+      syncModeDialogForm();
+      $('modeDialog').showModal();
+    });
+
+    $('aiMoveBtn').addEventListener('click', triggerAiMoveOnce);
+    $('studyBtn').addEventListener('click', openStudyDialog);
+    $('setupBtn').addEventListener('click', enterSetupMode);
+    $('ioBtn').addEventListener('click', openIoDialog);
+
+    $('pieSwapBtn').addEventListener('click', () => {
+      if (Engine.canPieSwap(state) && canHumanClickBoard()) {
+        commitMove(Engine.SWAP_MOVE, false);
+      }
+    });
+
+    $('animToggleBtn').addEventListener('click', () => {
+      animOn = !animOn;
+      saveLocal();
+      renderAll();
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        boardTheme = btn.dataset.theme || 'paper';
+        saveLocal();
+        renderAll();
+      });
+    });
+
+    // Mode options
+    document.querySelectorAll('.mode-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.mode;
+        $('modeDialog').close();
+        if (nextMode === 'study') {
+          openStudyDialog();
+        } else if (nextMode === 'setup') {
+          enterSetupMode();
+        } else {
+          closeP2pIfActive();
+          studyTakeoverBackup = null;
+          mode = nextMode;
+          startNewGame(null);
+        }
+      });
+    });
+
+    // Quick Rule Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = Engine.RULE_PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        rules = Engine.normalizeRules(preset);
+        syncModeDialogForm();
+        $('modeDialog').close();
+        if (mode === 'setup') {
+          setupState = Engine.createInitialState(rules);
+          renderAll();
+        } else {
+          if (mode === 'study') mode = 'ai';
+          startNewGame(null);
+        }
+      });
+    });
+
+    $('applyRulesBtn').addEventListener('click', () => {
+      rules = Engine.normalizeRules({
+        size: Number($('optSize').value),
+        opening: $('optOpening').value,
+        extraTurn: $('optExtraTurn').value === '1',
+        misere: $('optMisere').value === '1',
+        pieRule: $('optPie').value === '1'
+      });
+      const reqAssist = $('optAssist').value;
+      $('modeDialog').close();
+      if (reqAssist !== assistMode) requestAssistChange(reqAssist);
+      if (mode === 'setup') {
+        setupState = Engine.createInitialState(rules);
+        renderAll();
+      } else {
+        if (mode === 'study') mode = 'ai';
+        startNewGame(null);
+      }
+    });
+
+    $('optAssist').addEventListener('change', e => {
+      if (mode === 'p2p') {
+        requestAssistChange(e.target.value);
+      } else {
+        assistMode = e.target.value;
+        if (!canUseEvalNow()) evalOn = false;
+        saveLocal();
+        renderAll();
+      }
+    });
+
+    // Setup Bar controls
+    $('setupResetStdBtn').addEventListener('click', () => {
+      setupState = Engine.createInitialState(rules);
+      renderAll();
+    });
+    $('setupClearBtn').addEventListener('click', () => {
+      setupState = Engine.createInitialState({ ...rules, opening: 'standard' });
+      setupState.rules = Engine.normalizeRules(rules);
+      renderAll();
+    });
+    $('setupTurnBtn').addEventListener('click', () => {
+      if (!setupState) return;
+      setupState.turn = Engine.otherPlayer(setupState.turn);
+      renderAll();
+    });
+    $('setupStartBtn').addEventListener('click', () => {
+      if (!setupState || setupState.edgesRemaining === 0) {
+        showToast(t('setupEmptyErr'), $('setupStartBtn'));
+        return;
+      }
+      mode = 'ai';
+      humanSide = setupState.turn;
+      startNewGame(setupState);
+    });
+    $('setupShareBtn').addEventListener('click', () => openShareDialog(true));
+
+    // Study Bar controls
+    $('studySearch').addEventListener('input', renderStudyList);
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        studyCat = btn.dataset.cat || 'all';
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderStudyList();
+      });
+    });
+    $('studyFirstBtn').addEventListener('click', () => { stopStudyAuto(); setStudyPly(0); });
+    $('studyPrevBtn').addEventListener('click', () => { stopStudyAuto(); stepStudy(-1); });
+    $('studyNextBtn').addEventListener('click', () => { stopStudyAuto(); stepStudy(1); });
+    $('studyLastBtn').addEventListener('click', () => { stopStudyAuto(); setStudyPly(studyMoves.length); });
+    $('studyAutoBtn').addEventListener('click', () => {
+      if (studyAutoTimer) {
+        stopStudyAuto();
+      } else {
+        if (studyPly >= studyMoves.length) setStudyPly(0);
+        studyAutoTimer = setInterval(() => stepStudy(1), 900);
+        updateControls();
+        renderStatus();
+      }
+    });
+    $('studyGuessBtn').addEventListener('click', () => {
+      studyGuess = !studyGuess;
+      renderAll();
+    });
+    $('studyTakeoverBtn').addEventListener('click', takeoverFromStudy);
+    $('returnStudyBtn').addEventListener('click', returnToStudy);
+
+    // Save / Load Dialog
+    $('ioCopyPosBtn').addEventListener('click', () => copyText($('ioPosOutput').value, $('ioCopyPosBtn')));
+    $('ioCopyRecBtn').addEventListener('click', () => copyText($('ioRecOutput').value, $('ioCopyRecBtn')));
+    $('ioDownloadBtn').addEventListener('click', downloadRecordTxt);
+    $('ioImportBtn').addEventListener('click', handleImport);
+
+    // Share Dialog
+    $('shareCopyLinkBtn').addEventListener('click', () => copyText($('shareUrlInput').value, $('shareCopyLinkBtn')));
+    $('shareCopyRecBtn').addEventListener('click', () => {
+      const activeSt = mode === 'setup' ? setupState : state;
+      copyText(Engine.exportTranscript(activeSt, startState), $('shareCopyRecBtn'));
+    });
+
+    // Online P2P
+    $('createRoomBtn').addEventListener('click', startHostRoom);
+    $('joinRoomBtn').addEventListener('click', () => joinRemoteRoom($('roomCodeInput').value));
+    $('p2pLeaveBtn').addEventListener('click', () => {
+      closeP2pIfActive();
+      mode = 'ai';
+      startNewGame(null);
+    });
+    $('p2pResignBtn').addEventListener('click', () => {
+      if (mode !== 'p2p' || !p2pSession || p2pRole === 'spectator' || state.finished) return;
+      const mySide = p2pRole === 'host' ? p2pHostSide : Engine.otherPlayer(p2pHostSide);
+      const pkt = { type: 'resign', player: mySide, matchId: p2pMatchId };
+      p2pSession.send(pkt);
+      if (p2pRole === 'host') p2pSession.sendToSpectators(pkt);
+      p2pResignedWinner = Engine.otherPlayer(mySide);
+      renderAll();
+    });
+
+    // Online Assist Consent
+    $('assistAcceptBtn').addEventListener('click', () => {
+      $('assistReqDialog').close();
+      if (!p2pPendingAssist || !p2pSession) return;
+      assistMode = p2pPendingAssist.assistMode;
+      $('optAssist').value = assistMode;
+      if (!canUseEvalNow()) evalOn = false;
+      p2pSession.send({
+        type: 'assist_res',
+        accept: true,
+        assistMode,
+        reqId: p2pPendingAssist.reqId,
+        matchId: p2pMatchId
+      });
+      p2pPendingAssist = null;
+      renderAll();
+    });
+
+    $('assistDeclineBtn').addEventListener('click', () => {
+      $('assistReqDialog').close();
+      if (!p2pPendingAssist || !p2pSession) return;
+      p2pSession.send({
+        type: 'assist_res',
+        accept: false,
+        assistMode: p2pPendingAssist.assistMode,
+        reqId: p2pPendingAssist.reqId,
+        matchId: p2pMatchId
+      });
+      p2pPendingAssist = null;
+    });
+  }
+
+  // Boot
+  window.addEventListener('DOMContentLoaded', () => {
+    populateLanguageSelect();
+    if (!handleUrlParams()) {
+      loadLocal();
+    }
+    bindEvents();
+    applyTranslations();
+    maybeScheduleAi();
+  });
+})();
