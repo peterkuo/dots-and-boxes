@@ -1,0 +1,24 @@
+name: Verify Web App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Static & offline verification
+        run: node --test tools/verify.mjs
+      - name: 6-stage engine, AI & P2P audit
+        run: node tools/audit-dots.mjs
+      - name: Targeted mutation testing
+        run: node tools/audit-mutation.mjs
+      - name: L1-L6 AI calibration
+        run: node tools/calibrate-levels.mjs

@@ -17,8 +17,12 @@
   const QR_FN = typeof QrEncode === 'function' ? QrEncode : (typeof window.QrEncode === 'function' ? window.QrEncode : null);
 
   const STORAGE_KEY = 'dots-and-boxes-state-v1';
+  const LANG_STORAGE_KEY = 'dots-and-boxes-lang';
+  const SCHEMA_VERSION = 1;
+  const CANONICAL_URL = 'https://peterkuo.github.io/dots-and-boxes/';
   const GAME_ID = 'dots-and-boxes';
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const TOAST_MS = 1800;
 
   const $ = id => document.getElementById(id);
 
@@ -89,6 +93,7 @@
   function showToast(msg, anchorEl) {
     const toast = $('appToast');
     if (!toast) return;
+    toast.classList.remove('fading');
     toast.textContent = msg;
     try {
       if (toast.matches(':popover-open')) toast.hidePopover();
@@ -109,9 +114,12 @@
     toast.style.left = left + 'px';
     toast.style.top = top + 'px';
     clearTimeout(toast._tid);
+    clearTimeout(toast._fadeTid);
+    toast._fadeTid = setTimeout(() => toast.classList.add('fading'), Math.max(0, TOAST_MS - 280));
     toast._tid = setTimeout(() => {
       try { toast.hidePopover(); } catch { toast.hidden = true; }
-    }, 2200);
+      toast.classList.remove('fading');
+    }, TOAST_MS);
   }
 
   function copyText(text, anchorEl) {
@@ -152,6 +160,7 @@
     if (mode === 'p2p') return;
     try {
       const payload = {
+        schemaVersion: SCHEMA_VERSION,
         rules,
         mode: mode === 'study' || mode === 'setup' ? 'ai' : mode,
         level,
@@ -172,8 +181,16 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const d = JSON.parse(raw);
-      if (!d || typeof d !== 'object') return false;
-      rules = Engine.normalizeRules(d.rules || Engine.DEFAULT_RULES);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      const ver = Number(d.schemaVersion || 0);
+      if (!Number.isFinite(ver) || ver < 0) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      rules = Engine.normalizeRules(d.rules && typeof d.rules === 'object' ? d.rules : Engine.DEFAULT_RULES);
       level = Math.max(1, Math.min(6, Number(d.level) || 4));
       evalStrength = Math.max(4, Math.min(6, Number(d.evalStrength) || 6));
       humanSide = d.humanSide === Engine.SECOND ? Engine.SECOND : Engine.FIRST;
@@ -181,8 +198,9 @@
       if (['paper', 'sage', 'slate'].includes(d.boardTheme)) boardTheme = d.boardTheme;
       if (typeof d.animOn === 'boolean') animOn = d.animOn;
       mode = d.mode === 'local' ? 'local' : 'ai';
-      startState = d.startFen ? Engine.decodePosition(d.startFen) : null;
-      const replayed = Engine.replayMoves(Array.isArray(d.moves) ? d.moves : [], rules, startState);
+      startState = typeof d.startFen === 'string' && d.startFen ? Engine.decodePosition(d.startFen) : null;
+      const moves = Array.isArray(d.moves) ? d.moves : [];
+      const replayed = Engine.replayMoves(moves, rules, startState);
       if (replayed) {
         state = replayed;
         rules = replayed.rules;
@@ -192,8 +210,39 @@
       }
       return true;
     } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      rules = Engine.normalizeRules(Engine.DEFAULT_RULES);
+      startState = null;
+      state = Engine.createInitialState(rules);
       return false;
     }
+  }
+
+  function readSavedLang() {
+    try {
+      return localStorage.getItem(LANG_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSavedLang(val) {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, val);
+    } catch {}
+  }
+
+  function clearSavedSettings() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    try { localStorage.removeItem(LANG_STORAGE_KEY); } catch {}
+  }
+
+  let escapeShown = false;
+  function showErrorEscape() {
+    if (escapeShown) return;
+    escapeShown = true;
+    const box = $('errorEscape');
+    if (box) box.hidden = false;
   }
 
   function cancelAi() {
@@ -557,19 +606,37 @@
       const headline = lastEval.exact
         ? `${t('exactTag')}: ${formatExactOutcome(lastEval.exactAdvantageFirst)}`
         : `${sideName(Engine.FIRST)} ${pct1}% · ${sideName(Engine.SECOND)} ${pct2}%${isOppAdj ? ` (vs Lv.${level})` : ''}`;
-      const chips = (lastEval.topMoves || []).slice(0, 4).map((m, idx) => {
+      const topRow = document.createElement('div');
+      topRow.className = 'eval-top-row';
+      const headSpan = document.createElement('span');
+      headSpan.textContent = headline;
+      topRow.appendChild(headSpan);
+      const bar = document.createElement('div');
+      bar.className = 'eval-bar';
+      const barFill = document.createElement('div');
+      barFill.className = 'eval-bar-fill';
+      barFill.style.width = `${pct1}%`;
+      bar.appendChild(barFill);
+      const movesRow = document.createElement('div');
+      movesRow.className = 'eval-moves-row';
+      (lastEval.topMoves || []).slice(0, 4).forEach((m, idx) => {
         const valStr = lastEval.exact
           ? formatExactForMove(m.exactDiffFirst * (activeSt.rules.misere ? -1 : 1), activeSt.turn)
           : `${Math.round((activeSt.turn === Engine.FIRST ? m.winRateFirst : 1 - m.winRateFirst) * 100)}%`;
-        return `<span class="eval-chip">${idx === 0 ? '★ ' : ''}${m.notation} (${valStr})</span>`;
-      }).join('');
-      es.innerHTML = `
-        <div class="eval-top-row"><span>${headline}</span></div>
-        <div class="eval-bar"><div class="eval-bar-fill" style="width:${pct1}%"></div></div>
-        <div class="eval-moves-row">${chips}</div>
-      `;
+        const chip = document.createElement('span');
+        chip.className = 'eval-chip';
+        chip.textContent = `${idx === 0 ? '★ ' : ''}${m.notation} (${valStr})`;
+        movesRow.appendChild(chip);
+      });
+      es.replaceChildren(topRow, bar, movesRow);
     } else {
       es.hidden = true;
+    }
+
+    // Result share button (R053 high-motivation placement at match end)
+    const rsw = $('resultShareWrap');
+    if (rsw) {
+      rsw.hidden = !(mode !== 'setup' && mode !== 'study' && (activeSt.finished || Boolean(p2pResignedWinner)));
     }
 
     // Setup / Study / Return bars
@@ -610,7 +677,14 @@
     badge.textContent = String(state.history.length);
 
     if (total === 0) {
-      list.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:8px;text-align:center;font-size:0.84rem">${t('noMovesYet')}</div>`;
+      const empty = document.createElement('div');
+      empty.className = 'muted';
+      empty.style.gridColumn = '1 / -1';
+      empty.style.padding = '8px';
+      empty.style.textAlign = 'center';
+      empty.style.fontSize = '0.84rem';
+      empty.textContent = t('noMovesYet');
+      list.replaceChildren(empty);
       return;
     }
 
@@ -626,23 +700,27 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `move-item${ply === state.history.length ? ' active' : ''}`;
-      const pCls = rec.player === Engine.FIRST ? 'p1' : 'p2';
-      const scoreTag = rec.scoredBoxes && rec.scoredBoxes.length > 0
+      const left = document.createElement('span');
+      left.style.display = 'inline-flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '5px';
+      left.style.minWidth = '0';
+      const dot = document.createElement('span');
+      dot.className = `mv-side ${rec.player === Engine.FIRST ? 'p1' : 'p2'}`;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${ply}. ${rec.notation}`;
+      left.append(dot, lbl);
+      const tag = document.createElement('span');
+      tag.className = 'mv-tag';
+      tag.textContent = rec.scoredBoxes && rec.scoredBoxes.length > 0
         ? `+${rec.scoredBoxes.length}${rec.extraTurn ? '↻' : ''}`
         : '';
-      btn.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:5px;min-width:0">
-          <span class="mv-side ${pCls}"></span>
-          <span>${ply}. ${rec.notation}</span>
-        </span>
-        <span class="mv-tag">${scoreTag}</span>
-      `;
+      btn.append(left, tag);
       btn.addEventListener('click', () => jumpToPly(ply));
       frag.appendChild(btn);
     });
 
-    list.innerHTML = '';
-    list.appendChild(frag);
+    list.replaceChildren(frag);
     const activeEl = list.querySelector('.move-item.active');
     if (activeEl && activeEl.scrollIntoView) {
       activeEl.scrollIntoView({ block: 'nearest' });
@@ -928,7 +1006,11 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'study-card';
-      card.innerHTML = `<strong>${title}</strong><span>${summary}</span>`;
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      const span = document.createElement('span');
+      span.textContent = summary;
+      card.append(strong, span);
       card.addEventListener('click', () => {
         $('studyDialog').close();
         loadStudy(s);
@@ -989,8 +1071,15 @@
   }
 
   // Share & Save/Load
+  function getShareBaseUrl() {
+    const proto = window.location.protocol;
+    const origin = window.location.origin;
+    if (proto === 'file:' || !origin || origin === 'null') return CANONICAL_URL;
+    return origin + window.location.pathname;
+  }
+
   function buildShareUrl(forSetup = false) {
-    const base = window.location.origin + window.location.pathname;
+    const base = getShareBaseUrl();
     if (mode === 'p2p' && p2pRoomCode) {
       return `${base}?room=${encodeURIComponent(p2pRoomCode)}`;
     }
@@ -998,6 +1087,28 @@
     const code = Engine.encodePosition(target);
     const param = forSetup ? 'setup' : 'pos';
     return `${base}?${param}=${encodeURIComponent(code)}`;
+  }
+
+  function shareSummaryText() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    const base = `${t('title')} (${ruleSummaryText(activeSt.rules)})`;
+    if (activeSt.finished || p2pResignedWinner) {
+      return `${base} — ${sideName(Engine.FIRST)} ${activeSt.scores[Engine.FIRST]} : ${activeSt.scores[Engine.SECOND]} ${sideName(Engine.SECOND)}`;
+    }
+    return base;
+  }
+
+  function shareNative(anchorEl, forSetup = false) {
+    const url = buildShareUrl(forSetup);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text: shareSummaryText(), url })
+        .catch(err => {
+          if (err && err.name === 'AbortError') return;
+          copyText(url, anchorEl);
+        });
+      return;
+    }
+    copyText(url, anchorEl);
   }
 
   function openShareDialog(forSetup = false) {
@@ -1259,21 +1370,45 @@
   function renderHelpRules() {
     const el = $('helpRulesContent');
     if (!el) return;
-    el.innerHTML = `
-      <h3>${t('helpRulesHeading')}</h3>
-      <p>${t('helpRulesBody1')}</p>
-      <p>${t('helpRulesBody2')}</p>
-      <h3>${t('helpVariantsHeading')}</h3>
-      <p>${t('helpVariantsBody')}</p>
-      <h3>${t('helpEvalHeading')}</h3>
-      <p>${t('helpEvalBody')}</p>
-    `;
+    const pairs = [
+      [t('helpRulesHeading'), [t('helpRulesBody1'), t('helpRulesBody2')]],
+      [t('helpVariantsHeading'), [t('helpVariantsBody')]],
+      [t('helpEvalHeading'), [t('helpEvalBody')]]
+    ];
+    const frag = document.createDocumentFragment();
+    for (const [heading, bodies] of pairs) {
+      const h = document.createElement('h3');
+      h.textContent = heading;
+      frag.appendChild(h);
+      for (const body of bodies) {
+        const p = document.createElement('p');
+        p.textContent = body;
+        frag.appendChild(p);
+      }
+    }
+    el.replaceChildren(frag);
   }
 
   function applyTranslations() {
     document.querySelectorAll('[data-text]').forEach(el => {
       const key = el.getAttribute('data-text');
       if (key) el.textContent = t(key);
+    });
+    const verEl = $('version');
+    if (verEl && typeof RELEASE === 'string' && RELEASE) verEl.textContent = RELEASE;
+    const shareBtn = $('shareBtn');
+    if (shareBtn) {
+      shareBtn.setAttribute('aria-label', t('shareNative'));
+      shareBtn.setAttribute('title', t('shareNative'));
+    }
+    const helpBtn = $('helpBtn');
+    if (helpBtn) {
+      helpBtn.setAttribute('aria-label', t('help'));
+      helpBtn.setAttribute('title', t('help'));
+    }
+    document.querySelectorAll('.close-dialog').forEach(btn => {
+      btn.setAttribute('aria-label', t('close'));
+      btn.setAttribute('title', t('close'));
     });
     const titleText = t('title');
     if (titleText) document.title = titleText;
@@ -1299,10 +1434,10 @@
       opt.textContent = pack.languageName || code;
       sel.appendChild(opt);
     }
-    const saved = localStorage.getItem('dots-and-boxes-lang');
+    const saved = readSavedLang();
     sel.value = saved && (saved === 'auto' || MSGS[saved]) ? saved : 'auto';
     sel.addEventListener('change', () => {
-      localStorage.setItem('dots-and-boxes-lang', sel.value);
+      writeSavedLang(sel.value);
       const firstOpt = sel.querySelector('option[value="auto"]');
       if (firstOpt) firstOpt.textContent = t('autoDetect');
       document.documentElement.lang = getLang();
@@ -1546,11 +1681,70 @@
     $('ioDownloadBtn').addEventListener('click', downloadRecordTxt);
     $('ioImportBtn').addEventListener('click', handleImport);
 
-    // Share Dialog
+    // Share Dialog & Result Share
+    $('shareNativeBtn').addEventListener('click', () => shareNative($('shareNativeBtn'), mode === 'setup'));
+    $('resultShareBtn').addEventListener('click', () => shareNative($('resultShareBtn'), false));
     $('shareCopyLinkBtn').addEventListener('click', () => copyText($('shareUrlInput').value, $('shareCopyLinkBtn')));
     $('shareCopyRecBtn').addEventListener('click', () => {
       const activeSt = mode === 'setup' ? setupState : state;
       copyText(Engine.exportTranscript(activeSt, startState), $('shareCopyRecBtn'));
+    });
+
+    // Global Error Escape Hatch buttons
+    const resetBtn = $('errorResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        clearSavedSettings();
+        try { window.location.replace(window.location.href); } catch {
+          const box = $('errorEscape');
+          if (box) box.hidden = true;
+          escapeShown = false;
+          startNewGame(null);
+        }
+      });
+    }
+    const reloadBtn = $('errorReloadBtn');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', () => {
+        try { window.location.replace(window.location.href); } catch {
+          const box = $('errorEscape');
+          if (box) box.hidden = true;
+          escapeShown = false;
+        }
+      });
+    }
+
+    // Backdrop click-to-close on non-consent dialogs
+    ['modeDialog', 'studyDialog', 'ioDialog', 'shareDialog', 'helpDialog'].forEach(id => {
+      const dlg = $(id);
+      if (!dlg) return;
+      dlg.addEventListener('click', ev => {
+        if (ev.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+        if (!inside && dlg.open) dlg.close();
+      });
+    });
+
+    // Unified keyboard shortcuts (? opens help, Esc closes error banner when no dialog open)
+    document.addEventListener('keydown', ev => {
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        const box = $('errorEscape');
+        if (box && !box.hidden && !document.querySelector('dialog[open]')) {
+          box.hidden = true;
+          escapeShown = false;
+        }
+        return;
+      }
+      if (ev.key === '?') {
+        const active = document.activeElement;
+        const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+        if (document.querySelector('dialog[open]')) return;
+        ev.preventDefault();
+        $('helpDialog').showModal();
+      }
     });
 
     // Online P2P
@@ -1602,6 +1796,10 @@
       p2pPendingAssist = null;
     });
   }
+
+  // Global error escape hatch
+  window.addEventListener('error', () => showErrorEscape());
+  window.addEventListener('unhandledrejection', () => showErrorEscape());
 
   // Boot
   window.addEventListener('DOMContentLoaded', () => {

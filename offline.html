@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dots and Boxes</title>
+  <meta name="author" content="TaiOne">
   <meta name="description" content="Classic Dots and Boxes board game with Grandmaster AI, rule variants (Icelandic, Cross, Misere, Alternating, Pie Rule), study library, endgame setup, and online P2P play.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dots and Boxes">
+  <meta property="og:description" content="Classic Dots and Boxes board game with Grandmaster AI, rule variants (Icelandic, Cross, Misere, Alternating, Pie Rule), study library, endgame setup, and online P2P play.">
   <meta name="theme-color" content="#38574a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Dots and Boxes">
@@ -18,9 +22,11 @@
   --muted: #676258;
   --accent: #38574a;
   --accent-hover: #2c463b;
-  --border: #d8d1c2;
+  --line: #d8d1c2;
+  --border: var(--line);
   --danger: #a63a3a;
-  --gold: #c98a2c;
+  --gold: #8f5d0f;
+  --gold-halo: #c98a2c;
   --first: #2563eb;
   --first-soft: rgba(37, 99, 235, 0.22);
   --second: #dc2626;
@@ -28,6 +34,7 @@
   --neutral-edge: #6b655a;
   --top-gap: 12px;
   --radius: 14px;
+  --tap-min: 44px;
 }
 
 * { box-sizing: border-box; }
@@ -116,7 +123,7 @@ select, .btn, .icon-btn, .pill-btn, .mini-btn {
 }
 
 select {
-  height: 36px;
+  min-height: var(--tap-min);
   padding: 0 8px;
   font-size: 0.88rem;
   white-space: nowrap;
@@ -132,8 +139,8 @@ select {
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -145,8 +152,21 @@ select {
   background: var(--surface-2);
 }
 
+.icon-btn:active:not(:disabled),
+.btn:active:not(:disabled),
+.pill-btn:active:not(:disabled),
+.accent-btn:active:not(:disabled),
+.mini-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+:is(button, select, input, textarea, a, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .btn {
-  min-height: 38px;
+  min-height: var(--tap-min);
   padding: 6px 10px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -181,11 +201,16 @@ select {
 .accent-btn {
   background: var(--gold);
   color: #fff;
-  border-color: var(--gold);
+  border: 1px solid var(--gold);
+  min-height: var(--tap-min);
   font-weight: 700;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.accent-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
 }
 
 .mini-btn {
@@ -226,7 +251,8 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 8px 14px;
+  padding: 9px 14px;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, 0.04);
 }
 
 .score-pill {
@@ -316,6 +342,10 @@ select {
 }
 
 .board-wrap.theme-slate {
+  --first: #60a5fa;
+  --first-soft: rgba(96, 165, 250, 0.24);
+  --second: #f87171;
+  --second-soft: rgba(248, 113, 113, 0.24);
   background: #232a32;
   border-color: #3a4654;
 }
@@ -392,7 +422,7 @@ select {
 }
 
 .edge-last-halo {
-  stroke: var(--gold);
+  stroke: var(--gold-halo);
   stroke-linecap: round;
   opacity: 0.45;
   pointer-events: none;
@@ -403,6 +433,12 @@ select {
   fill: transparent;
   cursor: pointer;
   outline: none;
+}
+
+.edge-hit:focus-visible {
+  fill: rgba(56, 87, 74, 0.14);
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 
 .edge-hit.disabled {
@@ -419,7 +455,7 @@ select {
 
 .edge-group:hover .edge-preview,
 .edge-group:focus-within .edge-preview {
-  opacity: 0.58;
+  opacity: 0.72;
 }
 
 .edge-eval-badge-bg {
@@ -485,8 +521,15 @@ select {
   gap: 4px;
 }
 
+.result-share-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0;
+}
+
 .pill-btn {
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 5px 11px;
   font-size: 0.8rem;
   font-weight: 600;
   border-radius: 999px;
@@ -502,6 +545,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, 0.04);
 }
 
 .sub-hint {
@@ -583,6 +627,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, 0.04);
 }
 
 .eval-bar {
@@ -629,6 +674,7 @@ select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(44, 42, 38, 0.04);
 }
 
 .moves-header {
@@ -814,6 +860,7 @@ dialog::backdrop {
 
 .study-card {
   text-align: left;
+  min-height: var(--tap-min);
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -822,6 +869,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
 .study-card:hover {
@@ -878,6 +926,40 @@ dialog::backdrop {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   position: fixed;
   max-width: calc(100vw - 24px);
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
+.app-toast.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Global Error Escape Hatch */
+.error-escape {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 24px));
+  z-index: 2147483000;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(44, 42, 38, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.error-escape-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Responsive Mobile (390x844 and narrow screens) */
@@ -910,12 +992,32 @@ dialog::backdrop {
   }
 
   #language {
-    min-width: 7.4rem;
+    min-width: 6.4rem;
+    max-width: 8.6rem;
     flex: 0 1 auto;
+  }
+
+  .pill-btn, .mini-btn, .move-item {
+    min-height: var(--tap-min);
   }
 
   .move-list {
     max-height: 220px;
+  }
+}
+
+@media (pointer: coarse) {
+  .pill-btn, .mini-btn, .move-item {
+    min-height: var(--tap-min);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -925,7 +1027,7 @@ dialog::backdrop {
     <div class="brand-group">
       <h1 id="appTitle" data-text="title">Dots and Boxes</h1>
       <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
-      <span class="ver" dir="ltr"><span id="version">v001</span> <span class="byline">by TaiOne</span></span>
+      <span class="ver" dir="ltr"><span id="version">v002</span> <span class="byline">by TaiOne</span></span>
     </div>
     <div class="top-controls">
       <select id="levelSelect" aria-label="AI Level">
@@ -978,6 +1080,16 @@ dialog::backdrop {
       <div id="pieBar" class="pie-bar" hidden>
         <button type="button" id="pieSwapBtn" class="accent-btn" data-text="pieSwapBtn">Pie Rule: Swap Sides</button>
         <span id="pieEvalTag" class="pie-eval"></span>
+      </div>
+
+      <div id="resultShareWrap" class="result-share-wrap" hidden>
+        <button type="button" id="resultShareBtn" class="btn primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 5l7 7-7 7"/>
+            <path d="M21 12H10a7 7 0 0 0-7 7v1"/>
+          </svg>
+          <span data-text="shareResult">Share Result</span>
+        </button>
       </div>
 
       <div class="board-meta">
@@ -1228,7 +1340,8 @@ dialog::backdrop {
       </div>
       <input type="text" id="shareUrlInput" class="full-input mono" readonly>
       <div class="btn-row wrap">
-        <button type="button" id="shareCopyLinkBtn" class="btn primary" data-text="shareCopyLink">Copy Link</button>
+        <button type="button" id="shareNativeBtn" class="btn primary" data-text="shareNative">Share</button>
+        <button type="button" id="shareCopyLinkBtn" class="btn" data-text="shareCopyLink">Copy Link</button>
         <button type="button" id="shareCopyRecBtn" class="btn" data-text="shareCopyRecord">Copy Record</button>
       </div>
     </div>
@@ -1300,8 +1413,15 @@ SOFTWARE.</pre></details></p>
   </dialog>
 
   <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
+  <div id="errorEscape" class="error-escape" hidden role="alert">
+    <span id="errorEscapeText" data-text="errBannerMsg">Something went wrong. You can reload or reset settings.</span>
+    <div class="error-escape-actions">
+      <button type="button" id="errorResetBtn" class="btn" data-text="errResetBtn">Reset settings</button>
+      <button type="button" id="errorReloadBtn" class="btn primary" data-text="errReloadBtn">Reload</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1486,7 +1606,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Download Offline HTML",
-    "otherApps": "View other apps by TaiOne ↗"
+    "otherApps": "View other apps by TaiOne ↗",
+    "shareNative": "Share",
+    "shareResult": "Share Result",
+    "errBannerMsg": "Something went wrong. You can reload or reset settings.",
+    "errResetBtn": "Reset settings",
+    "errReloadBtn": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1667,7 +1792,12 @@ const messages = {
     "installTitle": "加入主畫面與離線使用",
     "installIos": "iOS Safari：點「分享」→「加入主畫面」。",
     "downloadOffline": "下載離線版 HTML",
-    "otherApps": "查看 TaiOne 的其他工具 ↗"
+    "otherApps": "查看 TaiOne 的其他工具 ↗",
+    "shareNative": "分享",
+    "shareResult": "分享戰績",
+    "errBannerMsg": "發生預期外的錯誤，您可以重新載入或重設設定。",
+    "errResetBtn": "重設設定",
+    "errReloadBtn": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1848,7 +1978,12 @@ const messages = {
     "installTitle": "添加到主屏幕与离线使用",
     "installIos": "iOS Safari：点“分享”→“添加到主屏幕”。",
     "downloadOffline": "下载离线版 HTML",
-    "otherApps": "查看 TaiOne 的其他工具 ↗"
+    "otherApps": "查看 TaiOne 的其他工具 ↗",
+    "shareNative": "分享",
+    "shareResult": "分享战绩",
+    "errBannerMsg": "发生意外错误，您可以重新加载或重置设置。",
+    "errResetBtn": "重置设置",
+    "errReloadBtn": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -2029,7 +2164,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "オフライン版 HTML を保存",
-    "otherApps": "TaiOne の他のアプリを見る ↗"
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "shareNative": "共有",
+    "shareResult": "結果を共有",
+    "errBannerMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errResetBtn": "設定をリセット",
+    "errReloadBtn": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -2210,7 +2350,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "오프라인 HTML 다운로드",
-    "otherApps": "TaiOne의 다른 앱 보기 ↗"
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "shareNative": "공유",
+    "shareResult": "결과 공유",
+    "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화할 수 있습니다.",
+    "errResetBtn": "설정 초기화",
+    "errReloadBtn": "새로 고침"
   },
   "es": {
     "name": "Español",
@@ -2391,7 +2536,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Descargar HTML sin conexión",
-    "otherApps": "Ver otras apps de TaiOne ↗"
+    "otherApps": "Ver otras apps de TaiOne ↗",
+    "shareNative": "Compartir",
+    "shareResult": "Compartir resultado",
+    "errBannerMsg": "Algo salió mal. Puedes recargar o restablecer la configuración.",
+    "errResetBtn": "Restablecer",
+    "errReloadBtn": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -2572,7 +2722,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Baixar HTML offline",
-    "otherApps": "Ver outros apps de TaiOne ↗"
+    "otherApps": "Ver outros apps de TaiOne ↗",
+    "shareNative": "Compartilhar",
+    "shareResult": "Compartilhar resultado",
+    "errBannerMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
+    "errResetBtn": "Redefinir",
+    "errReloadBtn": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -2753,7 +2908,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Télécharger HTML hors ligne",
-    "otherApps": "Voir les autres apps de TaiOne ↗"
+    "otherApps": "Voir les autres apps de TaiOne ↗",
+    "shareNative": "Partager",
+    "shareResult": "Partager le résultat",
+    "errBannerMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errResetBtn": "Réinitialiser",
+    "errReloadBtn": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -2934,7 +3094,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Offline-HTML laden",
-    "otherApps": "Weitere Apps von TaiOne ↗"
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "shareNative": "Teilen",
+    "shareResult": "Ergebnis teilen",
+    "errBannerMsg": "Etwas ist schiefgelaufen. Sie können neu laden oder Einstellungen zurücksetzen.",
+    "errResetBtn": "Zurücksetzen",
+    "errReloadBtn": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -3115,7 +3280,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Scarica HTML offline",
-    "otherApps": "Altre app di TaiOne ↗"
+    "otherApps": "Altre app di TaiOne ↗",
+    "shareNative": "Condividi",
+    "shareResult": "Condividi risultato",
+    "errBannerMsg": "Qualcosa è andato storto. Puoi ricaricare o reimpostare le impostazioni.",
+    "errResetBtn": "Reimposta",
+    "errReloadBtn": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -3296,7 +3466,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Скачать офлайн HTML",
-    "otherApps": "Другие приложения TaiOne ↗"
+    "otherApps": "Другие приложения TaiOne ↗",
+    "shareNative": "Поделиться",
+    "shareResult": "Поделиться результатом",
+    "errBannerMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errResetBtn": "Сбросить",
+    "errReloadBtn": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -3477,7 +3652,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Çevrimdışı HTML İndir",
-    "otherApps": "TaiOne diğer uygulamalar ↗"
+    "otherApps": "TaiOne diğer uygulamalar ↗",
+    "shareNative": "Paylaş",
+    "shareResult": "Sonucu paylaş",
+    "errBannerMsg": "Bir sorun oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errResetBtn": "Ayarları sıfırla",
+    "errReloadBtn": "Yenile"
   },
   "ar": {
     "name": "العربية",
@@ -3658,7 +3838,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "تنزيل HTML دون اتصال",
-    "otherApps": "تطبيقات TaiOne الأخرى ↗"
+    "otherApps": "تطبيقات TaiOne الأخرى ↗",
+    "shareNative": "مشاركة",
+    "shareResult": "مشاركة النتيجة",
+    "errBannerMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين الإعدادات.",
+    "errResetBtn": "إعادة تعيين",
+    "errReloadBtn": "إعادة تحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3839,7 +4024,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "ऑफ़लाइन HTML डाउनलोड",
-    "otherApps": "TaiOne के अन्य ऐप ↗"
+    "otherApps": "TaiOne के अन्य ऐप ↗",
+    "shareNative": "साझा करें",
+    "shareResult": "परिणाम साझा करें",
+    "errBannerMsg": "कुछ गड़बड़ हो गई। आप रीलोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+    "errResetBtn": "सेटिंग्स रीसेट करें",
+    "errReloadBtn": "रीलोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -4020,7 +4210,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "অফলাইন HTML ডাউনলোড",
-    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗"
+    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "shareNative": "শেয়ার করুন",
+    "shareResult": "ফলাফল শেয়ার করুন",
+    "errBannerMsg": "কিছু ভুল হয়েছে। আপনি রিলোড বা সেটিংস রিসেট করতে পারেন।",
+    "errResetBtn": "সেটিংস রিসেট",
+    "errReloadBtn": "রিলোড"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4201,7 +4396,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Unduh HTML Offline",
-    "otherApps": "Lihat aplikasi TaiOne lainnya ↗"
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "shareNative": "Bagikan",
+    "shareResult": "Bagikan Hasil",
+    "errBannerMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan.",
+    "errResetBtn": "Reset pengaturan",
+    "errReloadBtn": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4382,7 +4582,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Tải HTML ngoại tuyến",
-    "otherApps": "Xem ứng dụng khác của TaiOne ↗"
+    "otherApps": "Xem ứng dụng khác của TaiOne ↗",
+    "shareNative": "Chia sẻ",
+    "shareResult": "Chia sẻ kết quả",
+    "errBannerMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "errResetBtn": "Đặt lại",
+    "errReloadBtn": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -4563,7 +4768,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "ดาวน์โหลด HTML ออฟไลน์",
-    "otherApps": "ดูแอปอื่นของ TaiOne ↗"
+    "otherApps": "ดูแอปอื่นของ TaiOne ↗",
+    "shareNative": "แชร์",
+    "shareResult": "แชร์ผลลัพธ์",
+    "errBannerMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errResetBtn": "รีเซ็ตการตั้งค่า",
+    "errReloadBtn": "โหลดใหม่"
   }
 };
 
@@ -7749,8 +7959,12 @@ return exports.encodeQR;
   const QR_FN = typeof QrEncode === 'function' ? QrEncode : (typeof window.QrEncode === 'function' ? window.QrEncode : null);
 
   const STORAGE_KEY = 'dots-and-boxes-state-v1';
+  const LANG_STORAGE_KEY = 'dots-and-boxes-lang';
+  const SCHEMA_VERSION = 1;
+  const CANONICAL_URL = 'https://peterkuo.github.io/dots-and-boxes/';
   const GAME_ID = 'dots-and-boxes';
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const TOAST_MS = 1800;
 
   const $ = id => document.getElementById(id);
 
@@ -7821,6 +8035,7 @@ return exports.encodeQR;
   function showToast(msg, anchorEl) {
     const toast = $('appToast');
     if (!toast) return;
+    toast.classList.remove('fading');
     toast.textContent = msg;
     try {
       if (toast.matches(':popover-open')) toast.hidePopover();
@@ -7841,9 +8056,12 @@ return exports.encodeQR;
     toast.style.left = left + 'px';
     toast.style.top = top + 'px';
     clearTimeout(toast._tid);
+    clearTimeout(toast._fadeTid);
+    toast._fadeTid = setTimeout(() => toast.classList.add('fading'), Math.max(0, TOAST_MS - 280));
     toast._tid = setTimeout(() => {
       try { toast.hidePopover(); } catch { toast.hidden = true; }
-    }, 2200);
+      toast.classList.remove('fading');
+    }, TOAST_MS);
   }
 
   function copyText(text, anchorEl) {
@@ -7884,6 +8102,7 @@ return exports.encodeQR;
     if (mode === 'p2p') return;
     try {
       const payload = {
+        schemaVersion: SCHEMA_VERSION,
         rules,
         mode: mode === 'study' || mode === 'setup' ? 'ai' : mode,
         level,
@@ -7904,8 +8123,16 @@ return exports.encodeQR;
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return false;
       const d = JSON.parse(raw);
-      if (!d || typeof d !== 'object') return false;
-      rules = Engine.normalizeRules(d.rules || Engine.DEFAULT_RULES);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      const ver = Number(d.schemaVersion || 0);
+      if (!Number.isFinite(ver) || ver < 0) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        return false;
+      }
+      rules = Engine.normalizeRules(d.rules && typeof d.rules === 'object' ? d.rules : Engine.DEFAULT_RULES);
       level = Math.max(1, Math.min(6, Number(d.level) || 4));
       evalStrength = Math.max(4, Math.min(6, Number(d.evalStrength) || 6));
       humanSide = d.humanSide === Engine.SECOND ? Engine.SECOND : Engine.FIRST;
@@ -7913,8 +8140,9 @@ return exports.encodeQR;
       if (['paper', 'sage', 'slate'].includes(d.boardTheme)) boardTheme = d.boardTheme;
       if (typeof d.animOn === 'boolean') animOn = d.animOn;
       mode = d.mode === 'local' ? 'local' : 'ai';
-      startState = d.startFen ? Engine.decodePosition(d.startFen) : null;
-      const replayed = Engine.replayMoves(Array.isArray(d.moves) ? d.moves : [], rules, startState);
+      startState = typeof d.startFen === 'string' && d.startFen ? Engine.decodePosition(d.startFen) : null;
+      const moves = Array.isArray(d.moves) ? d.moves : [];
+      const replayed = Engine.replayMoves(moves, rules, startState);
       if (replayed) {
         state = replayed;
         rules = replayed.rules;
@@ -7924,8 +8152,39 @@ return exports.encodeQR;
       }
       return true;
     } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      rules = Engine.normalizeRules(Engine.DEFAULT_RULES);
+      startState = null;
+      state = Engine.createInitialState(rules);
       return false;
     }
+  }
+
+  function readSavedLang() {
+    try {
+      return localStorage.getItem(LANG_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSavedLang(val) {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, val);
+    } catch {}
+  }
+
+  function clearSavedSettings() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    try { localStorage.removeItem(LANG_STORAGE_KEY); } catch {}
+  }
+
+  let escapeShown = false;
+  function showErrorEscape() {
+    if (escapeShown) return;
+    escapeShown = true;
+    const box = $('errorEscape');
+    if (box) box.hidden = false;
   }
 
   function cancelAi() {
@@ -8289,19 +8548,37 @@ return exports.encodeQR;
       const headline = lastEval.exact
         ? `${t('exactTag')}: ${formatExactOutcome(lastEval.exactAdvantageFirst)}`
         : `${sideName(Engine.FIRST)} ${pct1}% · ${sideName(Engine.SECOND)} ${pct2}%${isOppAdj ? ` (vs Lv.${level})` : ''}`;
-      const chips = (lastEval.topMoves || []).slice(0, 4).map((m, idx) => {
+      const topRow = document.createElement('div');
+      topRow.className = 'eval-top-row';
+      const headSpan = document.createElement('span');
+      headSpan.textContent = headline;
+      topRow.appendChild(headSpan);
+      const bar = document.createElement('div');
+      bar.className = 'eval-bar';
+      const barFill = document.createElement('div');
+      barFill.className = 'eval-bar-fill';
+      barFill.style.width = `${pct1}%`;
+      bar.appendChild(barFill);
+      const movesRow = document.createElement('div');
+      movesRow.className = 'eval-moves-row';
+      (lastEval.topMoves || []).slice(0, 4).forEach((m, idx) => {
         const valStr = lastEval.exact
           ? formatExactForMove(m.exactDiffFirst * (activeSt.rules.misere ? -1 : 1), activeSt.turn)
           : `${Math.round((activeSt.turn === Engine.FIRST ? m.winRateFirst : 1 - m.winRateFirst) * 100)}%`;
-        return `<span class="eval-chip">${idx === 0 ? '★ ' : ''}${m.notation} (${valStr})</span>`;
-      }).join('');
-      es.innerHTML = `
-        <div class="eval-top-row"><span>${headline}</span></div>
-        <div class="eval-bar"><div class="eval-bar-fill" style="width:${pct1}%"></div></div>
-        <div class="eval-moves-row">${chips}</div>
-      `;
+        const chip = document.createElement('span');
+        chip.className = 'eval-chip';
+        chip.textContent = `${idx === 0 ? '★ ' : ''}${m.notation} (${valStr})`;
+        movesRow.appendChild(chip);
+      });
+      es.replaceChildren(topRow, bar, movesRow);
     } else {
       es.hidden = true;
+    }
+
+    // Result share button (R053 high-motivation placement at match end)
+    const rsw = $('resultShareWrap');
+    if (rsw) {
+      rsw.hidden = !(mode !== 'setup' && mode !== 'study' && (activeSt.finished || Boolean(p2pResignedWinner)));
     }
 
     // Setup / Study / Return bars
@@ -8342,7 +8619,14 @@ return exports.encodeQR;
     badge.textContent = String(state.history.length);
 
     if (total === 0) {
-      list.innerHTML = `<div class="muted" style="grid-column:1/-1;padding:8px;text-align:center;font-size:0.84rem">${t('noMovesYet')}</div>`;
+      const empty = document.createElement('div');
+      empty.className = 'muted';
+      empty.style.gridColumn = '1 / -1';
+      empty.style.padding = '8px';
+      empty.style.textAlign = 'center';
+      empty.style.fontSize = '0.84rem';
+      empty.textContent = t('noMovesYet');
+      list.replaceChildren(empty);
       return;
     }
 
@@ -8358,23 +8642,27 @@ return exports.encodeQR;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `move-item${ply === state.history.length ? ' active' : ''}`;
-      const pCls = rec.player === Engine.FIRST ? 'p1' : 'p2';
-      const scoreTag = rec.scoredBoxes && rec.scoredBoxes.length > 0
+      const left = document.createElement('span');
+      left.style.display = 'inline-flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '5px';
+      left.style.minWidth = '0';
+      const dot = document.createElement('span');
+      dot.className = `mv-side ${rec.player === Engine.FIRST ? 'p1' : 'p2'}`;
+      const lbl = document.createElement('span');
+      lbl.textContent = `${ply}. ${rec.notation}`;
+      left.append(dot, lbl);
+      const tag = document.createElement('span');
+      tag.className = 'mv-tag';
+      tag.textContent = rec.scoredBoxes && rec.scoredBoxes.length > 0
         ? `+${rec.scoredBoxes.length}${rec.extraTurn ? '↻' : ''}`
         : '';
-      btn.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:5px;min-width:0">
-          <span class="mv-side ${pCls}"></span>
-          <span>${ply}. ${rec.notation}</span>
-        </span>
-        <span class="mv-tag">${scoreTag}</span>
-      `;
+      btn.append(left, tag);
       btn.addEventListener('click', () => jumpToPly(ply));
       frag.appendChild(btn);
     });
 
-    list.innerHTML = '';
-    list.appendChild(frag);
+    list.replaceChildren(frag);
     const activeEl = list.querySelector('.move-item.active');
     if (activeEl && activeEl.scrollIntoView) {
       activeEl.scrollIntoView({ block: 'nearest' });
@@ -8660,7 +8948,11 @@ return exports.encodeQR;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'study-card';
-      card.innerHTML = `<strong>${title}</strong><span>${summary}</span>`;
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      const span = document.createElement('span');
+      span.textContent = summary;
+      card.append(strong, span);
       card.addEventListener('click', () => {
         $('studyDialog').close();
         loadStudy(s);
@@ -8721,8 +9013,15 @@ return exports.encodeQR;
   }
 
   // Share & Save/Load
+  function getShareBaseUrl() {
+    const proto = window.location.protocol;
+    const origin = window.location.origin;
+    if (proto === 'file:' || !origin || origin === 'null') return CANONICAL_URL;
+    return origin + window.location.pathname;
+  }
+
   function buildShareUrl(forSetup = false) {
-    const base = window.location.origin + window.location.pathname;
+    const base = getShareBaseUrl();
     if (mode === 'p2p' && p2pRoomCode) {
       return `${base}?room=${encodeURIComponent(p2pRoomCode)}`;
     }
@@ -8730,6 +9029,28 @@ return exports.encodeQR;
     const code = Engine.encodePosition(target);
     const param = forSetup ? 'setup' : 'pos';
     return `${base}?${param}=${encodeURIComponent(code)}`;
+  }
+
+  function shareSummaryText() {
+    const activeSt = mode === 'setup' ? setupState : state;
+    const base = `${t('title')} (${ruleSummaryText(activeSt.rules)})`;
+    if (activeSt.finished || p2pResignedWinner) {
+      return `${base} — ${sideName(Engine.FIRST)} ${activeSt.scores[Engine.FIRST]} : ${activeSt.scores[Engine.SECOND]} ${sideName(Engine.SECOND)}`;
+    }
+    return base;
+  }
+
+  function shareNative(anchorEl, forSetup = false) {
+    const url = buildShareUrl(forSetup);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text: shareSummaryText(), url })
+        .catch(err => {
+          if (err && err.name === 'AbortError') return;
+          copyText(url, anchorEl);
+        });
+      return;
+    }
+    copyText(url, anchorEl);
   }
 
   function openShareDialog(forSetup = false) {
@@ -8991,21 +9312,45 @@ return exports.encodeQR;
   function renderHelpRules() {
     const el = $('helpRulesContent');
     if (!el) return;
-    el.innerHTML = `
-      <h3>${t('helpRulesHeading')}</h3>
-      <p>${t('helpRulesBody1')}</p>
-      <p>${t('helpRulesBody2')}</p>
-      <h3>${t('helpVariantsHeading')}</h3>
-      <p>${t('helpVariantsBody')}</p>
-      <h3>${t('helpEvalHeading')}</h3>
-      <p>${t('helpEvalBody')}</p>
-    `;
+    const pairs = [
+      [t('helpRulesHeading'), [t('helpRulesBody1'), t('helpRulesBody2')]],
+      [t('helpVariantsHeading'), [t('helpVariantsBody')]],
+      [t('helpEvalHeading'), [t('helpEvalBody')]]
+    ];
+    const frag = document.createDocumentFragment();
+    for (const [heading, bodies] of pairs) {
+      const h = document.createElement('h3');
+      h.textContent = heading;
+      frag.appendChild(h);
+      for (const body of bodies) {
+        const p = document.createElement('p');
+        p.textContent = body;
+        frag.appendChild(p);
+      }
+    }
+    el.replaceChildren(frag);
   }
 
   function applyTranslations() {
     document.querySelectorAll('[data-text]').forEach(el => {
       const key = el.getAttribute('data-text');
       if (key) el.textContent = t(key);
+    });
+    const verEl = $('version');
+    if (verEl && typeof RELEASE === 'string' && RELEASE) verEl.textContent = RELEASE;
+    const shareBtn = $('shareBtn');
+    if (shareBtn) {
+      shareBtn.setAttribute('aria-label', t('shareNative'));
+      shareBtn.setAttribute('title', t('shareNative'));
+    }
+    const helpBtn = $('helpBtn');
+    if (helpBtn) {
+      helpBtn.setAttribute('aria-label', t('help'));
+      helpBtn.setAttribute('title', t('help'));
+    }
+    document.querySelectorAll('.close-dialog').forEach(btn => {
+      btn.setAttribute('aria-label', t('close'));
+      btn.setAttribute('title', t('close'));
     });
     const titleText = t('title');
     if (titleText) document.title = titleText;
@@ -9031,10 +9376,10 @@ return exports.encodeQR;
       opt.textContent = pack.languageName || code;
       sel.appendChild(opt);
     }
-    const saved = localStorage.getItem('dots-and-boxes-lang');
+    const saved = readSavedLang();
     sel.value = saved && (saved === 'auto' || MSGS[saved]) ? saved : 'auto';
     sel.addEventListener('change', () => {
-      localStorage.setItem('dots-and-boxes-lang', sel.value);
+      writeSavedLang(sel.value);
       const firstOpt = sel.querySelector('option[value="auto"]');
       if (firstOpt) firstOpt.textContent = t('autoDetect');
       document.documentElement.lang = getLang();
@@ -9278,11 +9623,70 @@ return exports.encodeQR;
     $('ioDownloadBtn').addEventListener('click', downloadRecordTxt);
     $('ioImportBtn').addEventListener('click', handleImport);
 
-    // Share Dialog
+    // Share Dialog & Result Share
+    $('shareNativeBtn').addEventListener('click', () => shareNative($('shareNativeBtn'), mode === 'setup'));
+    $('resultShareBtn').addEventListener('click', () => shareNative($('resultShareBtn'), false));
     $('shareCopyLinkBtn').addEventListener('click', () => copyText($('shareUrlInput').value, $('shareCopyLinkBtn')));
     $('shareCopyRecBtn').addEventListener('click', () => {
       const activeSt = mode === 'setup' ? setupState : state;
       copyText(Engine.exportTranscript(activeSt, startState), $('shareCopyRecBtn'));
+    });
+
+    // Global Error Escape Hatch buttons
+    const resetBtn = $('errorResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        clearSavedSettings();
+        try { window.location.replace(window.location.href); } catch {
+          const box = $('errorEscape');
+          if (box) box.hidden = true;
+          escapeShown = false;
+          startNewGame(null);
+        }
+      });
+    }
+    const reloadBtn = $('errorReloadBtn');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', () => {
+        try { window.location.replace(window.location.href); } catch {
+          const box = $('errorEscape');
+          if (box) box.hidden = true;
+          escapeShown = false;
+        }
+      });
+    }
+
+    // Backdrop click-to-close on non-consent dialogs
+    ['modeDialog', 'studyDialog', 'ioDialog', 'shareDialog', 'helpDialog'].forEach(id => {
+      const dlg = $(id);
+      if (!dlg) return;
+      dlg.addEventListener('click', ev => {
+        if (ev.target !== dlg) return;
+        const r = dlg.getBoundingClientRect();
+        const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+        if (!inside && dlg.open) dlg.close();
+      });
+    });
+
+    // Unified keyboard shortcuts (? opens help, Esc closes error banner when no dialog open)
+    document.addEventListener('keydown', ev => {
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        const box = $('errorEscape');
+        if (box && !box.hidden && !document.querySelector('dialog[open]')) {
+          box.hidden = true;
+          escapeShown = false;
+        }
+        return;
+      }
+      if (ev.key === '?') {
+        const active = document.activeElement;
+        const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+        if (document.querySelector('dialog[open]')) return;
+        ev.preventDefault();
+        $('helpDialog').showModal();
+      }
     });
 
     // Online P2P
@@ -9334,6 +9738,10 @@ return exports.encodeQR;
       p2pPendingAssist = null;
     });
   }
+
+  // Global error escape hatch
+  window.addEventListener('error', () => showErrorEscape());
+  window.addEventListener('unhandledrejection', () => showErrorEscape());
 
   // Boot
   window.addEventListener('DOMContentLoaded', () => {

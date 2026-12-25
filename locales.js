@@ -180,7 +180,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Download Offline HTML",
-    "otherApps": "View other apps by TaiOne ↗"
+    "otherApps": "View other apps by TaiOne ↗",
+    "shareNative": "Share",
+    "shareResult": "Share Result",
+    "errBannerMsg": "Something went wrong. You can reload or reset settings.",
+    "errResetBtn": "Reset settings",
+    "errReloadBtn": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -361,7 +366,12 @@ const messages = {
     "installTitle": "加入主畫面與離線使用",
     "installIos": "iOS Safari：點「分享」→「加入主畫面」。",
     "downloadOffline": "下載離線版 HTML",
-    "otherApps": "查看 TaiOne 的其他工具 ↗"
+    "otherApps": "查看 TaiOne 的其他工具 ↗",
+    "shareNative": "分享",
+    "shareResult": "分享戰績",
+    "errBannerMsg": "發生預期外的錯誤，您可以重新載入或重設設定。",
+    "errResetBtn": "重設設定",
+    "errReloadBtn": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -542,7 +552,12 @@ const messages = {
     "installTitle": "添加到主屏幕与离线使用",
     "installIos": "iOS Safari：点“分享”→“添加到主屏幕”。",
     "downloadOffline": "下载离线版 HTML",
-    "otherApps": "查看 TaiOne 的其他工具 ↗"
+    "otherApps": "查看 TaiOne 的其他工具 ↗",
+    "shareNative": "分享",
+    "shareResult": "分享战绩",
+    "errBannerMsg": "发生意外错误，您可以重新加载或重置设置。",
+    "errResetBtn": "重置设置",
+    "errReloadBtn": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -723,7 +738,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "オフライン版 HTML を保存",
-    "otherApps": "TaiOne の他のアプリを見る ↗"
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "shareNative": "共有",
+    "shareResult": "結果を共有",
+    "errBannerMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errResetBtn": "設定をリセット",
+    "errReloadBtn": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -904,7 +924,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "오프라인 HTML 다운로드",
-    "otherApps": "TaiOne의 다른 앱 보기 ↗"
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "shareNative": "공유",
+    "shareResult": "결과 공유",
+    "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화할 수 있습니다.",
+    "errResetBtn": "설정 초기화",
+    "errReloadBtn": "새로 고침"
   },
   "es": {
     "name": "Español",
@@ -1085,7 +1110,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Descargar HTML sin conexión",
-    "otherApps": "Ver otras apps de TaiOne ↗"
+    "otherApps": "Ver otras apps de TaiOne ↗",
+    "shareNative": "Compartir",
+    "shareResult": "Compartir resultado",
+    "errBannerMsg": "Algo salió mal. Puedes recargar o restablecer la configuración.",
+    "errResetBtn": "Restablecer",
+    "errReloadBtn": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -1266,7 +1296,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Baixar HTML offline",
-    "otherApps": "Ver outros apps de TaiOne ↗"
+    "otherApps": "Ver outros apps de TaiOne ↗",
+    "shareNative": "Compartilhar",
+    "shareResult": "Compartilhar resultado",
+    "errBannerMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
+    "errResetBtn": "Redefinir",
+    "errReloadBtn": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -1447,7 +1482,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Télécharger HTML hors ligne",
-    "otherApps": "Voir les autres apps de TaiOne ↗"
+    "otherApps": "Voir les autres apps de TaiOne ↗",
+    "shareNative": "Partager",
+    "shareResult": "Partager le résultat",
+    "errBannerMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errResetBtn": "Réinitialiser",
+    "errReloadBtn": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -1628,7 +1668,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Offline-HTML laden",
-    "otherApps": "Weitere Apps von TaiOne ↗"
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "shareNative": "Teilen",
+    "shareResult": "Ergebnis teilen",
+    "errBannerMsg": "Etwas ist schiefgelaufen. Sie können neu laden oder Einstellungen zurücksetzen.",
+    "errResetBtn": "Zurücksetzen",
+    "errReloadBtn": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -1809,7 +1854,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Scarica HTML offline",
-    "otherApps": "Altre app di TaiOne ↗"
+    "otherApps": "Altre app di TaiOne ↗",
+    "shareNative": "Condividi",
+    "shareResult": "Condividi risultato",
+    "errBannerMsg": "Qualcosa è andato storto. Puoi ricaricare o reimpostare le impostazioni.",
+    "errResetBtn": "Reimposta",
+    "errReloadBtn": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -1990,7 +2040,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Скачать офлайн HTML",
-    "otherApps": "Другие приложения TaiOne ↗"
+    "otherApps": "Другие приложения TaiOne ↗",
+    "shareNative": "Поделиться",
+    "shareResult": "Поделиться результатом",
+    "errBannerMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errResetBtn": "Сбросить",
+    "errReloadBtn": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -2171,7 +2226,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Çevrimdışı HTML İndir",
-    "otherApps": "TaiOne diğer uygulamalar ↗"
+    "otherApps": "TaiOne diğer uygulamalar ↗",
+    "shareNative": "Paylaş",
+    "shareResult": "Sonucu paylaş",
+    "errBannerMsg": "Bir sorun oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errResetBtn": "Ayarları sıfırla",
+    "errReloadBtn": "Yenile"
   },
   "ar": {
     "name": "العربية",
@@ -2352,7 +2412,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "تنزيل HTML دون اتصال",
-    "otherApps": "تطبيقات TaiOne الأخرى ↗"
+    "otherApps": "تطبيقات TaiOne الأخرى ↗",
+    "shareNative": "مشاركة",
+    "shareResult": "مشاركة النتيجة",
+    "errBannerMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين الإعدادات.",
+    "errResetBtn": "إعادة تعيين",
+    "errReloadBtn": "إعادة تحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2533,7 +2598,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "ऑफ़लाइन HTML डाउनलोड",
-    "otherApps": "TaiOne के अन्य ऐप ↗"
+    "otherApps": "TaiOne के अन्य ऐप ↗",
+    "shareNative": "साझा करें",
+    "shareResult": "परिणाम साझा करें",
+    "errBannerMsg": "कुछ गड़बड़ हो गई। आप रीलोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+    "errResetBtn": "सेटिंग्स रीसेट करें",
+    "errReloadBtn": "रीलोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2714,7 +2784,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "অফলাইন HTML ডাউনলোড",
-    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗"
+    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "shareNative": "শেয়ার করুন",
+    "shareResult": "ফলাফল শেয়ার করুন",
+    "errBannerMsg": "কিছু ভুল হয়েছে। আপনি রিলোড বা সেটিংস রিসেট করতে পারেন।",
+    "errResetBtn": "সেটিংস রিসেট",
+    "errReloadBtn": "রিলোড"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2895,7 +2970,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Unduh HTML Offline",
-    "otherApps": "Lihat aplikasi TaiOne lainnya ↗"
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "shareNative": "Bagikan",
+    "shareResult": "Bagikan Hasil",
+    "errBannerMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan.",
+    "errResetBtn": "Reset pengaturan",
+    "errReloadBtn": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3076,7 +3156,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "Tải HTML ngoại tuyến",
-    "otherApps": "Xem ứng dụng khác của TaiOne ↗"
+    "otherApps": "Xem ứng dụng khác của TaiOne ↗",
+    "shareNative": "Chia sẻ",
+    "shareResult": "Chia sẻ kết quả",
+    "errBannerMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "errResetBtn": "Đặt lại",
+    "errReloadBtn": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -3257,7 +3342,12 @@ const messages = {
     "installTitle": "Install & Offline",
     "installIos": "iOS Safari: tap Share → Add to Home Screen.",
     "downloadOffline": "ดาวน์โหลด HTML ออฟไลน์",
-    "otherApps": "ดูแอปอื่นของ TaiOne ↗"
+    "otherApps": "ดูแอปอื่นของ TaiOne ↗",
+    "shareNative": "แชร์",
+    "shareResult": "แชร์ผลลัพธ์",
+    "errBannerMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errResetBtn": "รีเซ็ตการตั้งค่า",
+    "errReloadBtn": "โหลดใหม่"
   }
 };
 

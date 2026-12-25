@@ -1,7 +1,7 @@
 # Dots and Boxes (`dots-and-boxes`) 6-Stage Quality & Calibration Audit Report
 
 - **Date**: 2026-12-25
-- **Version**: `v001` (MIT)
+- **Version**: `v002` (MIT)
 - **Preview URL**: `http://192.168.1.25:4218`
 
 ## 1. Six-Stage Quality Verification
@@ -26,4 +26,4 @@
 | Lv.6 vs Lv.5 | 65%–92% | **78.1%** (25W-7L-0D) | **PASS** |
 | Tactical Floor (L3–L6) | 0 missed / 0 giveaways | **0 / 0** | **PASS** |
 | Determinism (L4–L6, 5×) | 100% | **100%** | **PASS** |
-| Latency P95 (L1–L5 / L6) | ≤ 400ms / ≤ 1000ms | **0.0 / 0.0 / 2.0 / 5.4 / 30.4 / 143.0ms** | **PASS** |
+| Latency P95 (L1–L5 / L6) | ≤ 400ms / ≤ 1000ms | **0.0 / 0.0 / 1.6 / 3.9 / 26.5 / 149.4ms** | **PASS** |
