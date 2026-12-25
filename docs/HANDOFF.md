@@ -51,3 +51,9 @@
 - `tools/calibrate-levels.mjs`：**ALL PASS**（87.5% / 75.0% / 75.0% / 75.0% / 78.1%、0 漏殺、100% 確定性、P95：`0.0 / 0.0 / 1.6 / 3.9 / 26.5 / 149.4ms`）
 - 無頭 Edge CDP 煙霧測試：桌機 `1280×800`、手機 `390×844` 與 `offline.html`（`file://`）**0 `console.error`/0 `pageerror`/0 失敗請求/0px 溢位**；OG、44px 觸控目標、Slate 對比、損毀 JSON 復原、QR、R053 `navigator.share`／複製 1.8s Toast、終局分享鍵、`?`/`Esc` 快捷鍵與錯誤逃生出口皆通過。
 - **已知待補**：(1) GitHub 建庫與 Pages 部署（`remote_pending`）；(2) 線上 P2P 悔棋雙方同意制（`undo_req`/`undo_res`）待後續規劃並補雙客戶端 E2E 驗收。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/dots-and-boxes](https://github.com/peterkuo/dots-and-boxes)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/dots-and-boxes/](https://peterkuo.github.io/dots-and-boxes/)（`main` / `/` 已啟用）
+- **交付版本**：`v002`（程式提交 `83e4a103151ec5bf1ce6d103dd2ed9e0de795e14`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
