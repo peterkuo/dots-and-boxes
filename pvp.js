@@ -127,6 +127,46 @@ const DotsP2P = (() => {
       return { ok: true, kind: 'undo', state: prev };
     }
 
+    if (packet.type === 'undo_req') {
+      if (!state || state.ply === 0) return { ok: false, reason: 'nothingToUndo' };
+      if (!Number.isInteger(packet.seq) || packet.seq !== state.ply) {
+        return { ok: false, reason: 'undoSeqMismatch' };
+      }
+      return {
+        ok: true,
+        kind: 'undo_req',
+        seq: packet.seq,
+        reqId: typeof packet.reqId === 'string' ? packet.reqId : ''
+      };
+    }
+
+    if (packet.type === 'undo_res') {
+      if (typeof packet.accept !== 'boolean' || !Number.isInteger(packet.seq)) {
+        return { ok: false, reason: 'invalidUndoRes' };
+      }
+      if (!packet.accept) {
+        return {
+          ok: true,
+          kind: 'undo_res',
+          accept: false,
+          seq: packet.seq,
+          reqId: typeof packet.reqId === 'string' ? packet.reqId : ''
+        };
+      }
+      if (!state || state.ply === 0) return { ok: false, reason: 'nothingToUndo' };
+      if (packet.seq !== state.ply) return { ok: false, reason: 'undoSeqMismatch' };
+      const prev = engine.undoMove(state);
+      if (!prev) return { ok: false, reason: 'undoFailed' };
+      return {
+        ok: true,
+        kind: 'undo_res',
+        accept: true,
+        seq: packet.seq,
+        state: prev,
+        reqId: typeof packet.reqId === 'string' ? packet.reqId : ''
+      };
+    }
+
     if (packet.type === 'resign') {
       if (!state || state.finished) return { ok: false, reason: 'gameFinished' };
       if (packet.player !== engine.FIRST && packet.player !== engine.SECOND) {

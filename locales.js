@@ -185,7 +185,19 @@ const messages = {
     "shareResult": "Share Result",
     "errBannerMsg": "Something went wrong. You can reload or reset settings.",
     "errResetBtn": "Reset settings",
-    "errReloadBtn": "Reload"
+    "errReloadBtn": "Reload",
+    "displaySettings": "Display & Tools",
+    "undoReqTitle": "Undo Request",
+    "undoReqBody": "Opponent requests undoing the last move. Allow?",
+    "undoWaitTitle": "Waiting for Opponent",
+    "undoWaitBody": "Waiting for opponent to approve undo request…",
+    "undoAccepted": "Opponent approved undo",
+    "undoDeclined": "Opponent declined undo",
+    "confirmNewGame": "Tap New Game again to confirm",
+    "confirmResign": "Tap Resign again to confirm",
+    "hostOnlyNewGame": "Only the room host can start a new game",
+    "setupStartLocal": "2P Local",
+    "setupStartP2p": "Online Room"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -371,7 +383,19 @@ const messages = {
     "shareResult": "分享戰績",
     "errBannerMsg": "發生預期外的錯誤，您可以重新載入或重設設定。",
     "errResetBtn": "重設設定",
-    "errReloadBtn": "重新載入"
+    "errReloadBtn": "重新載入",
+    "displaySettings": "顯示與工具",
+    "undoReqTitle": "悔棋請求",
+    "undoReqBody": "對手請求悔棋一步，是否同意？",
+    "undoWaitTitle": "等待對手同意",
+    "undoWaitBody": "正在等待對手回覆悔棋請求…",
+    "undoAccepted": "對手已同意悔棋",
+    "undoDeclined": "對手拒絕了悔棋請求",
+    "confirmNewGame": "再按一次「新局」確認重新開始",
+    "confirmResign": "再按一次「認輸」確認認輸",
+    "hostOnlyNewGame": "僅房主可重新開局",
+    "setupStartLocal": "同機雙人開局",
+    "setupStartP2p": "連線開房"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -557,7 +581,19 @@ const messages = {
     "shareResult": "分享战绩",
     "errBannerMsg": "发生意外错误，您可以重新加载或重置设置。",
     "errResetBtn": "重置设置",
-    "errReloadBtn": "重新加载"
+    "errReloadBtn": "重新加载",
+    "displaySettings": "显示与工具",
+    "undoReqTitle": "悔棋请求",
+    "undoReqBody": "对手请求悔棋一步，是否同意？",
+    "undoWaitTitle": "等待对手同意",
+    "undoWaitBody": "正在等待对手回复悔棋请求…",
+    "undoAccepted": "对手已同意悔棋",
+    "undoDeclined": "对手拒绝了悔棋请求",
+    "confirmNewGame": "再按一次「新局」确认重新开始",
+    "confirmResign": "再按一次「认输」确认认输",
+    "hostOnlyNewGame": "仅房主可重新开局",
+    "setupStartLocal": "同机双人开局",
+    "setupStartP2p": "联机开房"
   },
   "ja": {
     "name": "日本語",
@@ -743,7 +779,19 @@ const messages = {
     "shareResult": "結果を共有",
     "errBannerMsg": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
     "errResetBtn": "設定をリセット",
-    "errReloadBtn": "再読み込み"
+    "errReloadBtn": "再読み込み",
+    "displaySettings": "表示とツール",
+    "undoReqTitle": "待ったの申請",
+    "undoReqBody": "相手が1手戻すことを希望しています。許可しますか？",
+    "undoWaitTitle": "相手の返答待ち",
+    "undoWaitBody": "相手の承認を待っています…",
+    "undoAccepted": "相手が待ったを承認しました",
+    "undoDeclined": "相手が待ったを辞退しました",
+    "confirmNewGame": "もう一度押すと新規対局を開始します",
+    "confirmResign": "もう一度押すと投了を確定します",
+    "hostOnlyNewGame": "新規対局はホストのみ開始できます",
+    "setupStartLocal": "ローカル2人対局",
+    "setupStartP2p": "オンライン部屋作成"
   },
   "ko": {
     "name": "한국어",
@@ -929,7 +977,19 @@ const messages = {
     "shareResult": "결과 공유",
     "errBannerMsg": "예기치 않은 오류가 발생했습니다. 새로 고침하거나 설정을 초기화할 수 있습니다.",
     "errResetBtn": "설정 초기화",
-    "errReloadBtn": "새로 고침"
+    "errReloadBtn": "새로 고침",
+    "displaySettings": "표시 및 도구",
+    "undoReqTitle": "무르기 요청",
+    "undoReqBody": "상대가 마지막 수를 무르길 요청했습니다. 허용할까요?",
+    "undoWaitTitle": "상대 응답 대기",
+    "undoWaitBody": "상대의 무르기 승인을 기다리는 중…",
+    "undoAccepted": "상대가 무르기를 승인했습니다",
+    "undoDeclined": "상대가 무르기를 거절했습니다",
+    "confirmNewGame": "새 대국을 시작하려면 한 번 더 누르세요",
+    "confirmResign": "기권하려면 한 번 더 누르세요",
+    "hostOnlyNewGame": "방장만 새 대국을 시작할 수 있습니다",
+    "setupStartLocal": "로컬 2인 대국",
+    "setupStartP2p": "온라인 방 만들기"
   },
   "es": {
     "name": "Español",
@@ -1115,7 +1175,19 @@ const messages = {
     "shareResult": "Compartir resultado",
     "errBannerMsg": "Algo salió mal. Puedes recargar o restablecer la configuración.",
     "errResetBtn": "Restablecer",
-    "errReloadBtn": "Recargar"
+    "errReloadBtn": "Recargar",
+    "displaySettings": "Pantalla y herramientas",
+    "undoReqTitle": "Solicitud de deshacer",
+    "undoReqBody": "El oponente pide deshacer el último movimiento. ¿Permitir?",
+    "undoWaitTitle": "Esperando al oponente",
+    "undoWaitBody": "Esperando a que el oponente apruebe deshacer…",
+    "undoAccepted": "El oponente aprobó deshacer",
+    "undoDeclined": "El oponente rechazó deshacer",
+    "confirmNewGame": "Pulsa Nueva partida otra vez para confirmar",
+    "confirmResign": "Pulsa Rendirse otra vez para confirmar",
+    "hostOnlyNewGame": "Solo el anfitrión puede iniciar una nueva partida",
+    "setupStartLocal": "2J Local",
+    "setupStartP2p": "Sala en línea"
   },
   "pt": {
     "name": "Português",
@@ -1301,7 +1373,19 @@ const messages = {
     "shareResult": "Compartilhar resultado",
     "errBannerMsg": "Algo deu errado. Você pode recarregar ou redefinir as configurações.",
     "errResetBtn": "Redefinir",
-    "errReloadBtn": "Recarregar"
+    "errReloadBtn": "Recarregar",
+    "displaySettings": "Exibição e ferramentas",
+    "undoReqTitle": "Pedido para desfazer",
+    "undoReqBody": "O oponente pediu para desfazer a última jogada. Permitir?",
+    "undoWaitTitle": "Aguardando oponente",
+    "undoWaitBody": "Aguardando o oponente aprovar o pedido…",
+    "undoAccepted": "O oponente aprovou desfazer",
+    "undoDeclined": "O oponente recusou desfazer",
+    "confirmNewGame": "Toque em Novo jogo novamente para confirmar",
+    "confirmResign": "Toque em Desistir novamente para confirmar",
+    "hostOnlyNewGame": "Apenas o anfitrião pode iniciar um novo jogo",
+    "setupStartLocal": "2J Local",
+    "setupStartP2p": "Sala online"
   },
   "fr": {
     "name": "Français",
@@ -1487,7 +1571,19 @@ const messages = {
     "shareResult": "Partager le résultat",
     "errBannerMsg": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
     "errResetBtn": "Réinitialiser",
-    "errReloadBtn": "Recharger"
+    "errReloadBtn": "Recharger",
+    "displaySettings": "Affichage et outils",
+    "undoReqTitle": "Demande d’annulation",
+    "undoReqBody": "L’adversaire demande d’annuler le dernier coup. Accepter ?",
+    "undoWaitTitle": "En attente de l’adversaire",
+    "undoWaitBody": "En attente de la réponse de l’adversaire…",
+    "undoAccepted": "L’adversaire a accepté l’annulation",
+    "undoDeclined": "L’adversaire a refusé l’annulation",
+    "confirmNewGame": "Appuyez à nouveau pour confirmer la nouvelle partie",
+    "confirmResign": "Appuyez à nouveau pour confirmer l’abandon",
+    "hostOnlyNewGame": "Seul l’hôte peut lancer une nouvelle partie",
+    "setupStartLocal": "2J Local",
+    "setupStartP2p": "Salon en ligne"
   },
   "de": {
     "name": "Deutsch",
@@ -1673,7 +1769,19 @@ const messages = {
     "shareResult": "Ergebnis teilen",
     "errBannerMsg": "Etwas ist schiefgelaufen. Sie können neu laden oder Einstellungen zurücksetzen.",
     "errResetBtn": "Zurücksetzen",
-    "errReloadBtn": "Neu laden"
+    "errReloadBtn": "Neu laden",
+    "displaySettings": "Anzeige & Werkzeuge",
+    "undoReqTitle": "Rücknahme-Anfrage",
+    "undoReqBody": "Der Gegner möchte den letzten Zug zurücknehmen. Erlauben?",
+    "undoWaitTitle": "Warte auf Gegner",
+    "undoWaitBody": "Warte auf Zustimmung des Gegners…",
+    "undoAccepted": "Gegner hat Rücknahme akzeptiert",
+    "undoDeclined": "Gegner hat Rücknahme abgelehnt",
+    "confirmNewGame": "Zum Bestätigen erneut auf Neues Spiel tippen",
+    "confirmResign": "Zum Bestätigen erneut auf Aufgeben tippen",
+    "hostOnlyNewGame": "Nur der Host kann ein neues Spiel starten",
+    "setupStartLocal": "2S Lokal",
+    "setupStartP2p": "Online-Raum"
   },
   "it": {
     "name": "Italiano",
@@ -1859,7 +1967,19 @@ const messages = {
     "shareResult": "Condividi risultato",
     "errBannerMsg": "Qualcosa è andato storto. Puoi ricaricare o reimpostare le impostazioni.",
     "errResetBtn": "Reimposta",
-    "errReloadBtn": "Ricarica"
+    "errReloadBtn": "Ricarica",
+    "displaySettings": "Aspetto e strumenti",
+    "undoReqTitle": "Richiesta di annullamento",
+    "undoReqBody": "L’avversario chiede di annullare l’ultima mossa. Consentire?",
+    "undoWaitTitle": "In attesa dell’avversario",
+    "undoWaitBody": "In attesa che l’avversario approvi…",
+    "undoAccepted": "L’avversario ha accettato",
+    "undoDeclined": "L’avversario ha rifiutato",
+    "confirmNewGame": "Tocca di nuovo Nuova partita per confermare",
+    "confirmResign": "Tocca di nuovo Abbandona per confermare",
+    "hostOnlyNewGame": "Solo l’host può avviare una nuova partita",
+    "setupStartLocal": "2G Locale",
+    "setupStartP2p": "Stanza online"
   },
   "ru": {
     "name": "Русский",
@@ -2045,7 +2165,19 @@ const messages = {
     "shareResult": "Поделиться результатом",
     "errBannerMsg": "Произошла ошибка. Можно перезагрузить страницу или сбросить настройки.",
     "errResetBtn": "Сбросить",
-    "errReloadBtn": "Перезагрузить"
+    "errReloadBtn": "Перезагрузить",
+    "displaySettings": "Вид и инструменты",
+    "undoReqTitle": "Запрос отмены хода",
+    "undoReqBody": "Соперник просит отменить последний ход. Разрешить?",
+    "undoWaitTitle": "Ожидание соперника",
+    "undoWaitBody": "Ожидание ответа соперника…",
+    "undoAccepted": "Соперник одобрил отмену хода",
+    "undoDeclined": "Соперник отклонил отмену хода",
+    "confirmNewGame": "Нажмите «Новая игра» ещё раз для подтверждения",
+    "confirmResign": "Нажмите «Сдаться» ещё раз для подтверждения",
+    "hostOnlyNewGame": "Только создатель комнаты может начать новую игру",
+    "setupStartLocal": "2 игрока локально",
+    "setupStartP2p": "Онлайн-комната"
   },
   "tr": {
     "name": "Türkçe",
@@ -2231,7 +2363,19 @@ const messages = {
     "shareResult": "Sonucu paylaş",
     "errBannerMsg": "Bir sorun oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
     "errResetBtn": "Ayarları sıfırla",
-    "errReloadBtn": "Yenile"
+    "errReloadBtn": "Yenile",
+    "displaySettings": "Görünüm ve Araçlar",
+    "undoReqTitle": "Geri Alma İsteği",
+    "undoReqBody": "Rakip son hamleyi geri almak istiyor. İzin verilsin mi?",
+    "undoWaitTitle": "Rakip Bekleniyor",
+    "undoWaitBody": "Rakibin geri alma onayı bekleniyor…",
+    "undoAccepted": "Rakip geri almayı onayladı",
+    "undoDeclined": "Rakip geri almayı reddetti",
+    "confirmNewGame": "Onaylamak için Yeni Oyun’a tekrar dokunun",
+    "confirmResign": "Onaylamak için Pes Et’e tekrar dokunun",
+    "hostOnlyNewGame": "Yeni oyunu yalnızca oda sahibi başlatabilir",
+    "setupStartLocal": "Yerel 2K",
+    "setupStartP2p": "Çevrimiçi Oda"
   },
   "ar": {
     "name": "العربية",
@@ -2417,7 +2561,19 @@ const messages = {
     "shareResult": "مشاركة النتيجة",
     "errBannerMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين الإعدادات.",
     "errResetBtn": "إعادة تعيين",
-    "errReloadBtn": "إعادة تحميل"
+    "errReloadBtn": "إعادة تحميل",
+    "displaySettings": "العرض والأدوات",
+    "undoReqTitle": "طلب تراجع",
+    "undoReqBody": "يطلب الخصم التراجع عن النقلة الأخيرة. هل توافق؟",
+    "undoWaitTitle": "بانتظار الخصم",
+    "undoWaitBody": "بانتظار موافقة الخصم على التراجع…",
+    "undoAccepted": "وافق الخصم على التراجع",
+    "undoDeclined": "رفض الخصم طلب التراجع",
+    "confirmNewGame": "اضغط على لعبة جديدة مرة أخرى للتأكيد",
+    "confirmResign": "اضغط على استسلام مرة أخرى للتأكيد",
+    "hostOnlyNewGame": "المضيف فقط يمكنه بدء لعبة جديدة",
+    "setupStartLocal": "لاعبان محلياً",
+    "setupStartP2p": "غرفة عبر الإنترنت"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2603,7 +2759,19 @@ const messages = {
     "shareResult": "परिणाम साझा करें",
     "errBannerMsg": "कुछ गड़बड़ हो गई। आप रीलोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
     "errResetBtn": "सेटिंग्स रीसेट करें",
-    "errReloadBtn": "रीलोड करें"
+    "errReloadBtn": "रीलोड करें",
+    "displaySettings": "प्रदर्शन और उपकरण",
+    "undoReqTitle": "पूर्ववत अनुरोध",
+    "undoReqBody": "प्रतिद्वंद्वी पिछली चाल वापस लेना चाहता है। अनुमति दें?",
+    "undoWaitTitle": "प्रतिद्वंद्वी की प्रतीक्षा",
+    "undoWaitBody": "प्रतिद्वंद्वी की स्वीकृति की प्रतीक्षा है…",
+    "undoAccepted": "प्रतिद्वंद्वी ने पूर्ववत स्वीकार किया",
+    "undoDeclined": "प्रतिद्वंद्वी ने पूर्ववत अस्वीकार किया",
+    "confirmNewGame": "पुष्टि के लिए नया गेम फिर से दबाएँ",
+    "confirmResign": "पुष्टि के लिए हार मानें फिर से दबाएँ",
+    "hostOnlyNewGame": "केवल होस्ट ही नया गेम शुरू कर सकता है",
+    "setupStartLocal": "2P स्थानीय",
+    "setupStartP2p": "ऑनलाइन रूम"
   },
   "bn": {
     "name": "বাংলা",
@@ -2789,7 +2957,19 @@ const messages = {
     "shareResult": "ফলাফল শেয়ার করুন",
     "errBannerMsg": "কিছু ভুল হয়েছে। আপনি রিলোড বা সেটিংস রিসেট করতে পারেন।",
     "errResetBtn": "সেটিংস রিসেট",
-    "errReloadBtn": "রিলোড"
+    "errReloadBtn": "রিলোড",
+    "displaySettings": "প্রদর্শন ও সরঞ্জাম",
+    "undoReqTitle": "পূর্বাবস্থার অনুরোধ",
+    "undoReqBody": "প্রতিপক্ষ শেষ চাল ফেরত নিতে চায়। অনুমতি দেবেন?",
+    "undoWaitTitle": "প্রতিপক্ষের অপেক্ষায়",
+    "undoWaitBody": "প্রতিপক্ষের অনুমতির অপেক্ষা করা হচ্ছে…",
+    "undoAccepted": "প্রতিপক্ষ পূর্বাবস্থা অনুমোদন করেছে",
+    "undoDeclined": "প্রতিপক্ষ পূর্বাবস্থা প্রত্যাখ্যান করেছে",
+    "confirmNewGame": "নিশ্চিত করতে নতুন খেলা আবার চাপুন",
+    "confirmResign": "নিশ্চিত করতে হার মানুন আবার চাপুন",
+    "hostOnlyNewGame": "শুধুমাত্র হোস্ট নতুন খেলা শুরু করতে পারে",
+    "setupStartLocal": "২ জন স্থানীয়",
+    "setupStartP2p": "অনলাইন রুম"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2975,7 +3155,19 @@ const messages = {
     "shareResult": "Bagikan Hasil",
     "errBannerMsg": "Terjadi kesalahan. Anda dapat memuat ulang atau mereset pengaturan.",
     "errResetBtn": "Reset pengaturan",
-    "errReloadBtn": "Muat ulang"
+    "errReloadBtn": "Muat ulang",
+    "displaySettings": "Tampilan & Alat",
+    "undoReqTitle": "Permintaan Urungkan",
+    "undoReqBody": "Lawan meminta mengurungkan langkah terakhir. Izinkan?",
+    "undoWaitTitle": "Menunggu Lawan",
+    "undoWaitBody": "Menunggu persetujuan lawan untuk mengurungkan…",
+    "undoAccepted": "Lawan menyetujui urungkan",
+    "undoDeclined": "Lawan menolak urungkan",
+    "confirmNewGame": "Ketuk Permainan Baru lagi untuk konfirmasi",
+    "confirmResign": "Ketuk Menyerah lagi untuk konfirmasi",
+    "hostOnlyNewGame": "Hanya host yang dapat memulai permainan baru",
+    "setupStartLocal": "2P Lokal",
+    "setupStartP2p": "Ruang Online"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3161,7 +3353,19 @@ const messages = {
     "shareResult": "Chia sẻ kết quả",
     "errBannerMsg": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại cài đặt.",
     "errResetBtn": "Đặt lại",
-    "errReloadBtn": "Tải lại"
+    "errReloadBtn": "Tải lại",
+    "displaySettings": "Hiển thị & Công cụ",
+    "undoReqTitle": "Yêu cầu đi lại",
+    "undoReqBody": "Đối thủ muốn đi lại nước vừa rồi. Đồng ý?",
+    "undoWaitTitle": "Đang chờ đối thủ",
+    "undoWaitBody": "Đang chờ đối thủ đồng ý đi lại…",
+    "undoAccepted": "Đối thủ đã đồng ý đi lại",
+    "undoDeclined": "Đối thủ từ chối đi lại",
+    "confirmNewGame": "Nhấn Ván mới lần nữa để xác nhận",
+    "confirmResign": "Nhấn Đầu hàng lần nữa để xác nhận",
+    "hostOnlyNewGame": "Chỉ chủ phòng mới có thể tạo ván mới",
+    "setupStartLocal": "2 người máy này",
+    "setupStartP2p": "Tạo phòng online"
   },
   "th": {
     "name": "ไทย",
@@ -3347,9 +3551,22 @@ const messages = {
     "shareResult": "แชร์ผลลัพธ์",
     "errBannerMsg": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
     "errResetBtn": "รีเซ็ตการตั้งค่า",
-    "errReloadBtn": "โหลดใหม่"
+    "errReloadBtn": "โหลดใหม่",
+    "displaySettings": "การแสดงผลและเครื่องมือ",
+    "undoReqTitle": "คำขอย้อนตาเดิน",
+    "undoReqBody": "คู่แข่งขอย้อนตาเดินล่าสุด อนุญาตหรือไม่?",
+    "undoWaitTitle": "รอคู่แข่งตอบรับ",
+    "undoWaitBody": "กำลังรอคู่แข่งอนุมัติคำขอย้อนตาเดิน…",
+    "undoAccepted": "คู่แข่งอนุมัติการย้อนตาเดินแล้ว",
+    "undoDeclined": "คู่แข่งปฏิเสธการย้อนตาเดิน",
+    "confirmNewGame": "แตะเริ่มเกมใหม่อีกครั้งเพื่อยืนยัน",
+    "confirmResign": "แตะยอมแพ้อีกครั้งเพื่อยืนยัน",
+    "hostOnlyNewGame": "เฉพาะเจ้าของห้องเท่านั้นที่เริ่มเกมใหม่ได้",
+    "setupStartLocal": "เล่น 2 คนเครื่องเดียว",
+    "setupStartP2p": "สร้างห้องออนไลน์"
   }
 };
+
 
 function matchLanguage(tag) {
   if (!tag) return;

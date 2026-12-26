@@ -16,7 +16,7 @@
 - `app.js` / `index.html` / `style.css`：Voronoi 棋盤、全部互動模式、R053 分享、防禦性錯誤逃生出口與 RWD。
 - `.github/workflows/verify.yml`：GitHub Actions CI（自動跑 `verify.mjs`、`audit-dots.mjs`、`audit-mutation.mjs`、`calibrate-levels.mjs`）。
 - 本機狀態存於 `localStorage`（`dots-and-boxes-state-v1` 含 `schemaVersion: 1`、`dots-and-boxes-lang`），全數包 `try/catch` 並支援損毀 JSON 安全降級。
-- 現行版本：**`v002`**；已封存歷史版本：`history/v001.html`（來自 `abda6c1226b6df6b39e3a315dd71a60eb2725e49`）。
+- 現行版本：**`v003`**；已封存歷史版本：`history/v001.html`（來自 `abda6c1226b6df6b39e3a315dd71a60eb2725e49`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生純離線單檔 `offline.html`（排除 `pvp.js` 以滿足零網路與 `history.mjs` CSP 隔離要求）；`file://` 分享連結自動降級使用正式網址 `https://peterkuo.github.io/dots-and-boxes/?pos=...`。
@@ -57,3 +57,15 @@
 - **正式網址 / Pages**：[https://peterkuo.github.io/dots-and-boxes/](https://peterkuo.github.io/dots-and-boxes/)（`main` / `/` 已啟用）
 - **交付版本**：`v002`（程式提交 `83e4a103151ec5bf1ce6d103dd2ed9e0de795e14`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 本次依 `docs/REVIEW.md` 修繕紀錄（2026-12-26，`v003`）
+- **關鍵 Bug 與核心邏輯修復**：
+  - `ai.js` / `app.js`：`topMoves` 新增同源欄位 `exactAdvantageFirst` 供 Misère 精確評估直接渲染（徹底消除雙重反轉風險），並於 `runSearch()` 切換 `pruneLongSac` 時重置 TT 世代避免快取汙染。
+  - `app.js`：P2P 模式非房主（Guest / Spectator）禁用 `#newGameBtn` 並攔截呼叫，杜絕 Guest 單邊重開局導致的 `outOfOrderSeq` 狀態撕裂；對局進行中按 `#newGameBtn` 及 `#p2pResignBtn` 改為 3.5 秒二次點擊防誤觸確認（R099）。
+  - `app.js`：`handleImport()` 末尾補呼叫 `maybeScheduleAi()`，解決匯入後輪到 AI 停住不動的問題。
+- **主畫面 80/20 減法瘦身與操作優化**：
+  - 收掉主畫面 `.board-meta` 的 `#animToggleBtn`、三顆 `.theme-btn`、主控區 `#evalStrength` 下拉（固定最強 Lv.6 評估）與 `#aiMoveBtn`（外觀主題、動畫與 AI 幫走移入 `#modeDialog`「顯示與工具」區）；非 `ai` 模式隱藏右上角 `#levelSelect`；桌機與手機統一 `.pill-btn`/`.mini-btn` 44px 點擊高度（R100）；新增 `←`/`→`/`E` 桌面快捷鍵。
+- **P2P 同意制悔棋與開房／殘局閉環**：
+  - `pvp.js` / `app.js` / `index.html`：實作 `undo_req`/`undo_res` 雙方同意制悔棋（`#undoReqDialog` / `#undoWaitDialog`）；於 `#roomQrWrap` 下方新增一鍵分享與複製邀請連結鈕；Setup 模式補齊「同機雙人開局」與「連線開房（透過 `startFen`）」並於標準空盤隱藏重複重置鈕。
+  - `locales.js`：18 語系全數補齊 12 個新鍵值，重建 `offline.html`。
+- **驗收結果（`v003`）**：`tools/verify.mjs` 18/18 PASS、`tools/audit-dots.mjs` ALL PASS（含 Misère 精確評估與 18/18 P2P 故障注入）、`tools/audit-mutation.mjs` 12/12 KILLED、`tools/calibrate-levels.mjs` ALL PASS、`stability-lint` 0 errors、`stability-smoke` 5/5 gates PASS。

@@ -672,6 +672,7 @@ const DotsAI = (() => {
     let solvedExact = false;
     let totalNodes = 0;
     let lastScores = new Map();
+    let prevPruneLongSac = null;
 
     for (let depth = 1; depth <= maxDepth; depth++) {
       const ctx = {
@@ -683,6 +684,10 @@ const DotsAI = (() => {
         pruneLongSac: !isExactMode && depth < bd.rem
       };
       if (ctx.maxNodes <= 0) break;
+      if (prevPruneLongSac !== null && prevPruneLongSac !== ctx.pruneLongSac) {
+        nextTTGen();
+      }
+      prevPruneLongSac = ctx.pruneLongSac;
 
       // Sort evalMoves by previous iteration score (best first)
       if (depth > 1 && lastScores.size > 0) {
@@ -985,6 +990,7 @@ const DotsAI = (() => {
         notation: Engine.formatMove(state.size, c.move),
         score: c.score,
         advantageFirst: mvAdvFirst,
+        exactAdvantageFirst: res.exact ? Math.round(mvAdvFirst) : null,
         exactDiffFirst: mvExactDiff,
         winRateFirst: diffToWinRate(mvAdvFirst, totalBoxes, res.exact)
       };

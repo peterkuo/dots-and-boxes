@@ -405,7 +405,7 @@ function runTacticalTests() {
     assert.equal(AI.chooseMove(stAlt, 6), dblEdge, 'L6 in Alternating mode must grab +2 double-box');
   }
 
-  // 3D. Misere mode (avoid taking free box when safe edges exist!)
+  // 3D. Misere mode (avoid taking free box when safe edges exist + exact advantage sign consistency!)
   {
     const stMis = Engine.createInitialState({ size: 4, opening: 'standard', extraTurn: true, misere: true, pieRule: false });
     for (const tok of ['A1-B1', 'A1-A2', 'A2-B2']) {
@@ -414,6 +414,21 @@ function runTacticalTests() {
     }
     const trapEdge = Engine.parseMove(4, 'B1-B2');
     assert.notEqual(AI.chooseMove(stMis, 6), trapEdge, 'L6 in Misere mode must NOT voluntarily take a box when safe edges exist');
+
+    // Exact Misere endgame: 3x3 with 1 edge left, FIRST has 3 boxes, SECOND has 5 boxes.
+    // FIRST must take the last box -> final 4:5 -> FIRST WINS by +1 in Misere!
+    const stMisEnd = Engine.createInitialState({ size: 3, opening: 'standard', extraTurn: true, misere: true, pieRule: false });
+    const g3 = Engine.getGeometry(3);
+    for (let e = 0; e < g3.numEdges; e++) stMisEnd.edges[e] = 3;
+    stMisEnd.edges[0] = 0; // leave A1-B1 empty so only box 0 is incomplete
+    stMisEnd.edgesRemaining = 1;
+    for (let b = 1; b < 9; b++) stMisEnd.boxes[b] = b <= 3 ? 1 : 2;
+    stMisEnd.scores = [0, 3, 5];
+    stMisEnd.turn = Engine.FIRST;
+    const evMis = AI.evaluatePosition(stMisEnd, { evalStrength: 6 });
+    assert.equal(evMis.exact, true);
+    assert.equal(evMis.exactAdvantageFirst, 1, 'Misere 4:5 must give FIRST +1 exactAdvantageFirst');
+    assert.equal(evMis.topMoves[0].exactAdvantageFirst, 1, 'topMoves[0].exactAdvantageFirst must match headline +1 in Misere');
   }
 
   // 3E. L4-L6 100% Determinism
@@ -475,8 +490,17 @@ function runP2pFaultInjection() {
   assert.equal(P2P.validatePacket(st1, { type: 'assist_req', assistMode: 'cheat', matchId: 'm_100' }, ctx, Engine).reason, 'invalidAssistMode');
   // 14. Valid assist_res accepted
   assert.equal(P2P.validatePacket(st1, { type: 'assist_res', accept: true, assistMode: 'both', reqId: 'r1', matchId: 'm_100' }, ctx, Engine).ok, true);
+  // 15. Undo request & consent response
+  assert.equal(P2P.validatePacket(st1, { type: 'undo_req', seq: 99, reqId: 'u1', matchId: 'm_100' }, ctx, Engine).reason, 'undoSeqMismatch');
+  assert.equal(P2P.validatePacket(st1, { type: 'undo_req', seq: 1, reqId: 'u1', matchId: 'm_100' }, ctx, Engine).ok, true);
+  const undoDecline = P2P.validatePacket(st1, { type: 'undo_res', accept: false, seq: 1, reqId: 'u1', matchId: 'm_100' }, ctx, Engine);
+  assert.equal(undoDecline.ok, true);
+  assert.equal(undoDecline.accept, false);
+  const undoAccept = P2P.validatePacket(st1, { type: 'undo_res', accept: true, seq: 1, reqId: 'u1', matchId: 'm_100' }, ctx, Engine);
+  assert.equal(undoAccept.ok, true);
+  assert.equal(undoAccept.state.ply, 0);
 
-  console.log('[PASS] Stage 5 P2P Fault Injection: 14/14 adversarial packet scenarios passed');
+  console.log('[PASS] Stage 5 P2P Fault Injection: 18/18 adversarial packet scenarios passed');
 }
 
 runDifferentialTest();
