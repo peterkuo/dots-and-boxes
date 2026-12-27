@@ -197,7 +197,16 @@ const messages = {
     "confirmResign": "Tap Resign again to confirm",
     "hostOnlyNewGame": "Only the room host can start a new game",
     "setupStartLocal": "2P Local",
-    "setupStartP2p": "Online Room"
+    "setupStartP2p": "Online Room",
+    "bgThemeLabel": "Page background",
+    "bgWarm": "Warm ivory",
+    "bgParchment": "Parchment",
+    "bgSage": "Sage green",
+    "bgSlate": "Mist blue",
+    "bgWalnut": "Study dark wood",
+    "bgCharcoal": "Midnight charcoal",
+    "bgCustom": "Custom color",
+    "evalBasisNote": "Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -395,7 +404,16 @@ const messages = {
     "confirmResign": "再按一次「認輸」確認認輸",
     "hostOnlyNewGame": "僅房主可重新開局",
     "setupStartLocal": "同機雙人開局",
-    "setupStartP2p": "連線開房"
+    "setupStartP2p": "連線開房",
+    "bgThemeLabel": "護眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "護眼羊皮紙",
+    "bgSage": "護眼豆沙綠",
+    "bgSlate": "霧藍冷灰",
+    "bgWalnut": "書房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自訂顏色",
+    "evalBasisNote": "單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -593,7 +611,16 @@ const messages = {
     "confirmResign": "再按一次「认输」确认认输",
     "hostOnlyNewGame": "仅房主可重新开局",
     "setupStartLocal": "同机双人开局",
-    "setupStartP2p": "联机开房"
+    "setupStartP2p": "联机开房",
+    "bgThemeLabel": "护眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "护眼羊皮纸",
+    "bgSage": "护眼豆沙绿",
+    "bgSlate": "雾蓝冷灰",
+    "bgWalnut": "书房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自定义颜色",
+    "evalBasisNote": "单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。"
   },
   "ja": {
     "name": "日本語",
@@ -791,7 +818,16 @@ const messages = {
     "confirmResign": "もう一度押すと投了を確定します",
     "hostOnlyNewGame": "新規対局はホストのみ開始できます",
     "setupStartLocal": "ローカル2人対局",
-    "setupStartP2p": "オンライン部屋作成"
+    "setupStartP2p": "オンライン部屋作成",
+    "bgThemeLabel": "背景テーマ",
+    "bgWarm": "ウォームアイボリー",
+    "bgParchment": "パーチメント",
+    "bgSage": "セージグリーン",
+    "bgSlate": "ミストブルー",
+    "bgWalnut": "書斎ダークウッド",
+    "bgCharcoal": "ミッドナイト墨",
+    "bgCustom": "カスタム色",
+    "evalBasisNote": "Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。"
   },
   "ko": {
     "name": "한국어",
@@ -989,7 +1025,16 @@ const messages = {
     "confirmResign": "기권하려면 한 번 더 누르세요",
     "hostOnlyNewGame": "방장만 새 대국을 시작할 수 있습니다",
     "setupStartLocal": "로컬 2인 대국",
-    "setupStartP2p": "온라인 방 만들기"
+    "setupStartP2p": "온라인 방 만들기",
+    "bgThemeLabel": "배경 색상",
+    "bgWarm": "따뜻한 아이보리",
+    "bgParchment": "양피지",
+    "bgSage": "세이지 그린",
+    "bgSlate": "미스트 블루",
+    "bgWalnut": "다크 우드",
+    "bgCharcoal": "미드나잇 차콜",
+    "bgCustom": "사용자 지정 색",
+    "evalBasisNote": "Lv.1–5 승률은 상대 난이도를 반영하며 Lv.6·대인전·복기는 객관적 엔진 승률입니다."
   },
   "es": {
     "name": "Español",
@@ -1187,7 +1232,16 @@ const messages = {
     "confirmResign": "Pulsa Rendirse otra vez para confirmar",
     "hostOnlyNewGame": "Solo el anfitrión puede iniciar una nueva partida",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Sala en línea"
+    "setupStartP2p": "Sala en línea",
+    "bgThemeLabel": "Fondo de página",
+    "bgWarm": "Marfil cálido",
+    "bgParchment": "Pergamino",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Azul bruma",
+    "bgWalnut": "Madera oscura",
+    "bgCharcoal": "Carbón nocturno",
+    "bgCustom": "Color personalizado",
+    "evalBasisNote": "En Nv.1–5 el % refleja la fuerza rival; en Nv.6, 2 jugadores y estudio es objetivo."
   },
   "pt": {
     "name": "Português",
@@ -1385,7 +1439,16 @@ const messages = {
     "confirmResign": "Toque em Desistir novamente para confirmar",
     "hostOnlyNewGame": "Apenas o anfitrião pode iniciar um novo jogo",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Sala online"
+    "setupStartP2p": "Sala online",
+    "bgThemeLabel": "Fundo da página",
+    "bgWarm": "Marfim quente",
+    "bgParchment": "Pergaminho",
+    "bgSage": "Verde sálvia",
+    "bgSlate": "Azul névoa",
+    "bgWalnut": "Madeira escura",
+    "bgCharcoal": "Carvão noturno",
+    "bgCustom": "Cor personalizada",
+    "evalBasisNote": "No Nv.1–5 a taxa reflete o nível rival; no Nv.6, 2 jogadores e estudo é objetiva."
   },
   "fr": {
     "name": "Français",
@@ -1583,7 +1646,16 @@ const messages = {
     "confirmResign": "Appuyez à nouveau pour confirmer l’abandon",
     "hostOnlyNewGame": "Seul l’hôte peut lancer une nouvelle partie",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Salon en ligne"
+    "setupStartP2p": "Salon en ligne",
+    "bgThemeLabel": "Fond de page",
+    "bgWarm": "Ivoire chaud",
+    "bgParchment": "Parchemin",
+    "bgSage": "Vert sauge",
+    "bgSlate": "Bleu brume",
+    "bgWalnut": "Bois sombre",
+    "bgCharcoal": "Charbon nocturne",
+    "bgCustom": "Couleur personnalisée",
+    "evalBasisNote": "Niv.1–5 reflète la force adverse ; Niv.6, 2 joueurs et étude sont objectifs."
   },
   "de": {
     "name": "Deutsch",
@@ -1781,7 +1853,16 @@ const messages = {
     "confirmResign": "Zum Bestätigen erneut auf Aufgeben tippen",
     "hostOnlyNewGame": "Nur der Host kann ein neues Spiel starten",
     "setupStartLocal": "2S Lokal",
-    "setupStartP2p": "Online-Raum"
+    "setupStartP2p": "Online-Raum",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgWarm": "Warmes Elfenbein",
+    "bgParchment": "Pergament",
+    "bgSage": "Salbeigrün",
+    "bgSlate": "Nebelblau",
+    "bgWalnut": "Dunkles Holz",
+    "bgCharcoal": "Mitternachtskohle",
+    "bgCustom": "Eigene Farbe",
+    "evalBasisNote": "Stufe 1–5 berücksichtigt die Gegnerstärke; Stufe 6, 2 Spieler & Studium sind objektiv."
   },
   "it": {
     "name": "Italiano",
@@ -1979,7 +2060,16 @@ const messages = {
     "confirmResign": "Tocca di nuovo Abbandona per confermare",
     "hostOnlyNewGame": "Solo l’host può avviare una nuova partita",
     "setupStartLocal": "2G Locale",
-    "setupStartP2p": "Stanza online"
+    "setupStartP2p": "Stanza online",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgWarm": "Avorio caldo",
+    "bgParchment": "Pergamena",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Blu nebbia",
+    "bgWalnut": "Legno scuro",
+    "bgCharcoal": "Carbone notturno",
+    "bgCustom": "Colore personalizzato",
+    "evalBasisNote": "Lv.1–5 riflette la forza avversaria; Lv.6, 2 giocatori e studio sono oggettivi."
   },
   "ru": {
     "name": "Русский",
@@ -2177,7 +2267,16 @@ const messages = {
     "confirmResign": "Нажмите «Сдаться» ещё раз для подтверждения",
     "hostOnlyNewGame": "Только создатель комнаты может начать новую игру",
     "setupStartLocal": "2 игрока локально",
-    "setupStartP2p": "Онлайн-комната"
+    "setupStartP2p": "Онлайн-комната",
+    "bgThemeLabel": "Фон страницы",
+    "bgWarm": "Тёплый кремовый",
+    "bgParchment": "Пергамент",
+    "bgSage": "Шалфейный",
+    "bgSlate": "Дымчато-синий",
+    "bgWalnut": "Тёмное дерево",
+    "bgCharcoal": "Ночной уголь",
+    "bgCustom": "Свой цвет",
+    "evalBasisNote": "На ур. 1–5 учитывается сила соперника; ур. 6, 2 игрока и разбор объективны."
   },
   "tr": {
     "name": "Türkçe",
@@ -2375,7 +2474,16 @@ const messages = {
     "confirmResign": "Onaylamak için Pes Et’e tekrar dokunun",
     "hostOnlyNewGame": "Yeni oyunu yalnızca oda sahibi başlatabilir",
     "setupStartLocal": "Yerel 2K",
-    "setupStartP2p": "Çevrimiçi Oda"
+    "setupStartP2p": "Çevrimiçi Oda",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgWarm": "Sıcak fildişi",
+    "bgParchment": "Parşömen",
+    "bgSage": "Adaçayı yeşili",
+    "bgSlate": "Sis mavisi",
+    "bgWalnut": "Koyu ahşap",
+    "bgCharcoal": "Gece kömürü",
+    "bgCustom": "Özel renk",
+    "evalBasisNote": "Sv.1–5 rakip gücünü yansıtır; Sv.6, 2 oyuncu ve analiz nesnel oran gösterir."
   },
   "ar": {
     "name": "العربية",
@@ -2573,7 +2681,16 @@ const messages = {
     "confirmResign": "اضغط على استسلام مرة أخرى للتأكيد",
     "hostOnlyNewGame": "المضيف فقط يمكنه بدء لعبة جديدة",
     "setupStartLocal": "لاعبان محلياً",
-    "setupStartP2p": "غرفة عبر الإنترنت"
+    "setupStartP2p": "غرفة عبر الإنترنت",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgWarm": "عاجي دافئ",
+    "bgParchment": "رق قديم",
+    "bgSage": "أخضر مريمي",
+    "bgSlate": "أزرق ضبابي",
+    "bgWalnut": "خشب داكن",
+    "bgCharcoal": "فحمي ليلي",
+    "bgCustom": "لون مخصص",
+    "evalBasisNote": "المستويات 1–5 تعكس قوة الخصم؛ المستوى 6 واللعب الثنائي والدراسة تقييم موضوعي."
   },
   "hi": {
     "name": "हिन्दी",
@@ -2771,7 +2888,16 @@ const messages = {
     "confirmResign": "पुष्टि के लिए हार मानें फिर से दबाएँ",
     "hostOnlyNewGame": "केवल होस्ट ही नया गेम शुरू कर सकता है",
     "setupStartLocal": "2P स्थानीय",
-    "setupStartP2p": "ऑनलाइन रूम"
+    "setupStartP2p": "ऑनलाइन रूम",
+    "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
+    "bgWarm": "हल्का आइवरी",
+    "bgParchment": "पार्चमेंट",
+    "bgSage": "सेज हरा",
+    "bgSlate": "धुंधला नीला",
+    "bgWalnut": "गहरी लकड़ी",
+    "bgCharcoal": "रात्रि चारकोल",
+    "bgCustom": "कस्टम रंग",
+    "evalBasisNote": "स्तर 1–5 प्रतिद्वंद्वी क्षमता दिखाता है; स्तर 6, 2-खिलाड़ी और अध्ययन निष्पक्ष हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -2969,7 +3095,16 @@ const messages = {
     "confirmResign": "নিশ্চিত করতে হার মানুন আবার চাপুন",
     "hostOnlyNewGame": "শুধুমাত্র হোস্ট নতুন খেলা শুরু করতে পারে",
     "setupStartLocal": "২ জন স্থানীয়",
-    "setupStartP2p": "অনলাইন রুম"
+    "setupStartP2p": "অনলাইন রুম",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgWarm": "উষ্ণ আইভরি",
+    "bgParchment": "পার্চমেন্ট",
+    "bgSage": "সেজ সবুজ",
+    "bgSlate": "কুয়াশা নীল",
+    "bgWalnut": "গাঢ় কাঠ",
+    "bgCharcoal": "রাতের চারকোল",
+    "bgCustom": "কাস্টম রঙ",
+    "evalBasisNote": "স্তর ১–৫ প্রতিপক্ষের মান দেখায়; স্তর ৬, ২-খেলোয়াড় ও অধ্যয়ন নিরপেক্ষ।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3167,7 +3302,16 @@ const messages = {
     "confirmResign": "Ketuk Menyerah lagi untuk konfirmasi",
     "hostOnlyNewGame": "Hanya host yang dapat memulai permainan baru",
     "setupStartLocal": "2P Lokal",
-    "setupStartP2p": "Ruang Online"
+    "setupStartP2p": "Ruang Online",
+    "bgThemeLabel": "Latar halaman",
+    "bgWarm": "Gading hangat",
+    "bgParchment": "Perkamen",
+    "bgSage": "Hijau sage",
+    "bgSlate": "Biru kabut",
+    "bgWalnut": "Kayu gelap",
+    "bgCharcoal": "Arang malam",
+    "bgCustom": "Warna kustom",
+    "evalBasisNote": "Lv.1–5 menyesuaikan kekuatan lawan; Lv.6, 2 pemain & studi bersifat objektif."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3365,7 +3509,16 @@ const messages = {
     "confirmResign": "Nhấn Đầu hàng lần nữa để xác nhận",
     "hostOnlyNewGame": "Chỉ chủ phòng mới có thể tạo ván mới",
     "setupStartLocal": "2 người máy này",
-    "setupStartP2p": "Tạo phòng online"
+    "setupStartP2p": "Tạo phòng online",
+    "bgThemeLabel": "Nền trang",
+    "bgWarm": "Trắng ngà ấm",
+    "bgParchment": "Giấy da",
+    "bgSage": "Xanh xô thơm",
+    "bgSlate": "Xanh sương",
+    "bgWalnut": "Gỗ tối",
+    "bgCharcoal": "Than đêm",
+    "bgCustom": "Màu tùy chỉnh",
+    "evalBasisNote": "Cấp 1–5 tính theo sức đối thủ; Cấp 6, 2 người và xem ván là đánh giá khách quan."
   },
   "th": {
     "name": "ไทย",
@@ -3563,10 +3716,18 @@ const messages = {
     "confirmResign": "แตะยอมแพ้อีกครั้งเพื่อยืนยัน",
     "hostOnlyNewGame": "เฉพาะเจ้าของห้องเท่านั้นที่เริ่มเกมใหม่ได้",
     "setupStartLocal": "เล่น 2 คนเครื่องเดียว",
-    "setupStartP2p": "สร้างห้องออนไลน์"
+    "setupStartP2p": "สร้างห้องออนไลน์",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgWarm": "งาช้างอุ่น",
+    "bgParchment": "กระดาษเก่า",
+    "bgSage": "เขียวเสจ",
+    "bgSlate": "ฟ้าหมอก",
+    "bgWalnut": "ไม้เข้ม",
+    "bgCharcoal": "ถ่านยามค่ำ",
+    "bgCustom": "สีที่กำหนดเอง",
+    "evalBasisNote": "ระดับ 1–5 ปรับตามคู่ต่อสู้ ส่วนระดับ 6 เล่น 2 คน และศึกษาเกมเป็นค่าประเมินกลาง"
   }
 };
-
 
 function matchLanguage(tag) {
   if (!tag) return;

@@ -16,7 +16,7 @@
 - `app.js` / `index.html` / `style.css`：Voronoi 棋盤、全部互動模式、R053 分享、防禦性錯誤逃生出口與 RWD。
 - `.github/workflows/verify.yml`：GitHub Actions CI（自動跑 `verify.mjs`、`audit-dots.mjs`、`audit-mutation.mjs`、`calibrate-levels.mjs`）。
 - 本機狀態存於 `localStorage`（`dots-and-boxes-state-v1` 含 `schemaVersion: 1`、`dots-and-boxes-lang`），全數包 `try/catch` 並支援損毀 JSON 安全降級。
-- 現行版本：**`v003`**；已封存歷史版本：`history/v001.html`（來自 `abda6c1226b6df6b39e3a315dd71a60eb2725e49`）。
+- 現行版本：**`v004`**；已封存歷史版本：`history/v001.html`（來自 `abda6c1226b6df6b39e3a315dd71a60eb2725e49`）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生純離線單檔 `offline.html`（排除 `pvp.js` 以滿足零網路與 `history.mjs` CSP 隔離要求）；`file://` 分享連結自動降級使用正式網址 `https://peterkuo.github.io/dots-and-boxes/?pos=...`。
@@ -69,3 +69,8 @@
   - `pvp.js` / `app.js` / `index.html`：實作 `undo_req`/`undo_res` 雙方同意制悔棋（`#undoReqDialog` / `#undoWaitDialog`）；於 `#roomQrWrap` 下方新增一鍵分享與複製邀請連結鈕；Setup 模式補齊「同機雙人開局」與「連線開房（透過 `startFen`）」並於標準空盤隱藏重複重置鈕。
   - `locales.js`：18 語系全數補齊 12 個新鍵值，重建 `offline.html`。
 - **驗收結果（`v003`）**：`tools/verify.mjs` 18/18 PASS、`tools/audit-dots.mjs` ALL PASS（含 Misère 精確評估與 18/18 P2P 故障注入）、`tools/audit-mutation.mjs` 12/12 KILLED、`tools/calibrate-levels.mjs` ALL PASS、`stability-lint` 0 errors、`stability-smoke` 5/5 gates PASS。
+
+## Wave 2 對齊紀錄（2026-12-27，`v003` → `v004`）
+- **stability-lint 全綠（0 error / 0 warn）**：將 `<select id="language">` 移入 `#helpDialog` 頂端（R100，手機頂列單行 `≤52px`）；`#otherAppsLink` 補齊精確 `href="https://peterkuo.github.io/webApps/"` 並加 `verify.mjs`/`history.mjs` 精確白名單（R110）；清除 `site.js` 範本殘留 ID `#undo`/`#trash`；`app.js`/`site.js` 改用 `helpDialog` / `querySelectorAll('dialog')`（R168）。
+- **R163 護眼背景與功能區配色**：6 組校準預設色票＋自訂 `<input type="color">`（WCAG 亮度推導，持久化至 `dots-and-boxes-state-v1`，深色模式同步轉暗彈窗／輸入框／橫幅／棋譜與微降棋盤亮度），補齊 18 語系（每語系 **205 鍵**）與 `?` 勝率依據說明。
+- **驗收結果（`v004`）**：重建 `offline.html`、`node --test tools/verify.mjs` **18/18 PASS**、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8 gates PASS**。

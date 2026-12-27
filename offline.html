@@ -813,7 +813,7 @@ dialog::backdrop {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -871,7 +871,7 @@ dialog::backdrop {
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -969,39 +969,113 @@ dialog::backdrop {
   flex-wrap: wrap;
 }
 
+.help-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.help-pref-row label { font-size: 0.9rem; font-weight: 600; }
+.help-setting-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.help-setting-stack > span { font-size: 0.9rem; font-weight: 600; }
+.bg-theme-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; }
+.bg-swatches { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bg-swatch {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+.bg-swatch[aria-checked="true"] { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.bg-custom-label { display: inline-flex; align-items: center; }
+#bgColorPicker {
+  width: 38px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.eval-basis-note { font-size: 0.82rem; color: var(--muted); }
+
+/* R163 Dark mode surface & contrast sync */
+body[data-bg-dark="1"] .board-wrap { filter: brightness(0.93); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45); }
+body[data-bg-dark="1"] dialog { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
+body[data-bg-dark="1"] .exact-banner { background: #20372b; color: #b7e2c8; border-color: #3f5f4f; }
+body[data-bg-dark="1"] .p2p-banner { background: #23342c; border-color: #3f5f4f; color: var(--ink); }
+body[data-bg-dark="1"] .qr-box { background: #f7f5ee; }
+body[data-bg-dark="1"] .btn.primary,
+body[data-bg-dark="1"] .btn.active,
+body[data-bg-dark="1"] .pill-btn.active,
+body[data-bg-dark="1"] .badge,
+body[data-bg-dark="1"] .spec-badge,
+body[data-bg-dark="1"] .move-item.active { color: #101814; }
+body[data-bg-dark="1"] .move-item.active .mv-tag { color: #1f2e24; }
+body[data-bg-dark="1"] .btn.confirm-armed,
+body[data-bg-dark="1"] .mini-btn.confirm-armed { background: #7d2f2b; color: #ffebe8; border-color: #e06c62; }
+
 /* Responsive Mobile (390x844 and narrow screens) */
 @media (max-width: 860px) {
   body {
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
   }
 
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
 
   .topbar {
+    flex-wrap: nowrap;
+    max-height: 52px;
+    margin-bottom: 6px;
     gap: 6px;
   }
 
+  .brand-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow: hidden;
+  }
+
   .brand-group h1 {
-    font-size: 1.18rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ver {
+    display: none;
   }
 
   .top-controls {
-    width: 100%;
-    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 4px;
   }
 
   #levelSelect {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-
-  #language {
-    min-width: 6.4rem;
-    max-width: 8.6rem;
-    flex: 0 1 auto;
+    max-width: 6.8rem;
+    font-size: 0.8rem;
+    padding: 0 6px;
   }
 
   .pill-btn, .mini-btn, .move-item {
@@ -1045,7 +1119,6 @@ dialog::backdrop {
         <option value="5" data-text="lv5">Lv.5 Master</option>
         <option value="6" data-text="lv6">Lv.6 Grandmaster</option>
       </select>
-      <select id="language" aria-label="Language"></select>
       <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" title="Share">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 5l7 7-7 7"/>
@@ -1416,6 +1489,27 @@ dialog::backdrop {
       <button type="button" class="icon-btn close-dialog" aria-label="Close">✕</button>
     </div>
     <div class="dialog-body help-body">
+      <div class="help-pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <div class="help-setting-stack">
+        <span data-text="bgThemeLabel">Eye-care background</span>
+        <div class="bg-theme-controls">
+          <div class="bg-swatches" role="radiogroup" aria-label="Eye-care background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" aria-checked="true" style="background:#f4f1e8" title="Warm ivory"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" aria-checked="false" style="background:#dfd9cb" title="Parchment"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" aria-checked="false" style="background:#d3dfd4" title="Sage green"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" aria-checked="false" style="background:#d4dce3" title="Slate mist"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" aria-checked="false" style="background:#231f1b" title="Dark walnut"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" aria-checked="false" style="background:#161918" title="Night charcoal"></button>
+          </div>
+          <label class="bg-custom-label" for="bgColorPicker">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom color">
+          </label>
+        </div>
+      </div>
+      <p class="eval-basis-note" data-text="evalBasisNote"></p>
       <div id="helpRulesContent" class="help-rules"></div>
 
       <h3 data-text="installTitle">Install & Offline</h3>
@@ -1445,7 +1539,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details></p>
-      <p class="other-apps-row"><a id="otherAppsLink" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
+      <p class="other-apps-row"><a id="otherAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View other apps by TaiOne ↗</a></p>
     </div>
   </dialog>
 
@@ -1458,7 +1552,7 @@ SOFTWARE.</pre></details></p>
     </div>
   </div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1660,7 +1754,16 @@ const messages = {
     "confirmResign": "Tap Resign again to confirm",
     "hostOnlyNewGame": "Only the room host can start a new game",
     "setupStartLocal": "2P Local",
-    "setupStartP2p": "Online Room"
+    "setupStartP2p": "Online Room",
+    "bgThemeLabel": "Page background",
+    "bgWarm": "Warm ivory",
+    "bgParchment": "Parchment",
+    "bgSage": "Sage green",
+    "bgSlate": "Mist blue",
+    "bgWalnut": "Study dark wood",
+    "bgCharcoal": "Midnight charcoal",
+    "bgCustom": "Custom color",
+    "evalBasisNote": "Win% reflects opponent difficulty on Lv.1–5; Lv.6, two-player, and study use objective engine win%."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1858,7 +1961,16 @@ const messages = {
     "confirmResign": "再按一次「認輸」確認認輸",
     "hostOnlyNewGame": "僅房主可重新開局",
     "setupStartLocal": "同機雙人開局",
-    "setupStartP2p": "連線開房"
+    "setupStartP2p": "連線開房",
+    "bgThemeLabel": "護眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "護眼羊皮紙",
+    "bgSage": "護眼豆沙綠",
+    "bgSlate": "霧藍冷灰",
+    "bgWalnut": "書房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自訂顏色",
+    "evalBasisNote": "單人 Lv.1–5 評估勝率會依對手難度換算；Lv.6、雙人與打譜顯示客觀引擎勝率。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2056,7 +2168,16 @@ const messages = {
     "confirmResign": "再按一次「认输」确认认输",
     "hostOnlyNewGame": "仅房主可重新开局",
     "setupStartLocal": "同机双人开局",
-    "setupStartP2p": "联机开房"
+    "setupStartP2p": "联机开房",
+    "bgThemeLabel": "护眼背景配色",
+    "bgWarm": "暖米白",
+    "bgParchment": "护眼羊皮纸",
+    "bgSage": "护眼豆沙绿",
+    "bgSlate": "雾蓝冷灰",
+    "bgWalnut": "书房深茶木",
+    "bgCharcoal": "深夜炭墨",
+    "bgCustom": "自定义颜色",
+    "evalBasisNote": "单人 Lv.1–5 评估胜率会按对手难度换算；Lv.6、双人与打谱显示客观引擎胜率。"
   },
   "ja": {
     "name": "日本語",
@@ -2254,7 +2375,16 @@ const messages = {
     "confirmResign": "もう一度押すと投了を確定します",
     "hostOnlyNewGame": "新規対局はホストのみ開始できます",
     "setupStartLocal": "ローカル2人対局",
-    "setupStartP2p": "オンライン部屋作成"
+    "setupStartP2p": "オンライン部屋作成",
+    "bgThemeLabel": "背景テーマ",
+    "bgWarm": "ウォームアイボリー",
+    "bgParchment": "パーチメント",
+    "bgSage": "セージグリーン",
+    "bgSlate": "ミストブルー",
+    "bgWalnut": "書斎ダークウッド",
+    "bgCharcoal": "ミッドナイト墨",
+    "bgCustom": "カスタム色",
+    "evalBasisNote": "Lv.1–5の勝率は相手の強さを反映し、Lv.6・対人・棋譜研究は客観評価です。"
   },
   "ko": {
     "name": "한국어",
@@ -2452,7 +2582,16 @@ const messages = {
     "confirmResign": "기권하려면 한 번 더 누르세요",
     "hostOnlyNewGame": "방장만 새 대국을 시작할 수 있습니다",
     "setupStartLocal": "로컬 2인 대국",
-    "setupStartP2p": "온라인 방 만들기"
+    "setupStartP2p": "온라인 방 만들기",
+    "bgThemeLabel": "배경 색상",
+    "bgWarm": "따뜻한 아이보리",
+    "bgParchment": "양피지",
+    "bgSage": "세이지 그린",
+    "bgSlate": "미스트 블루",
+    "bgWalnut": "다크 우드",
+    "bgCharcoal": "미드나잇 차콜",
+    "bgCustom": "사용자 지정 색",
+    "evalBasisNote": "Lv.1–5 승률은 상대 난이도를 반영하며 Lv.6·대인전·복기는 객관적 엔진 승률입니다."
   },
   "es": {
     "name": "Español",
@@ -2650,7 +2789,16 @@ const messages = {
     "confirmResign": "Pulsa Rendirse otra vez para confirmar",
     "hostOnlyNewGame": "Solo el anfitrión puede iniciar una nueva partida",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Sala en línea"
+    "setupStartP2p": "Sala en línea",
+    "bgThemeLabel": "Fondo de página",
+    "bgWarm": "Marfil cálido",
+    "bgParchment": "Pergamino",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Azul bruma",
+    "bgWalnut": "Madera oscura",
+    "bgCharcoal": "Carbón nocturno",
+    "bgCustom": "Color personalizado",
+    "evalBasisNote": "En Nv.1–5 el % refleja la fuerza rival; en Nv.6, 2 jugadores y estudio es objetivo."
   },
   "pt": {
     "name": "Português",
@@ -2848,7 +2996,16 @@ const messages = {
     "confirmResign": "Toque em Desistir novamente para confirmar",
     "hostOnlyNewGame": "Apenas o anfitrião pode iniciar um novo jogo",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Sala online"
+    "setupStartP2p": "Sala online",
+    "bgThemeLabel": "Fundo da página",
+    "bgWarm": "Marfim quente",
+    "bgParchment": "Pergaminho",
+    "bgSage": "Verde sálvia",
+    "bgSlate": "Azul névoa",
+    "bgWalnut": "Madeira escura",
+    "bgCharcoal": "Carvão noturno",
+    "bgCustom": "Cor personalizada",
+    "evalBasisNote": "No Nv.1–5 a taxa reflete o nível rival; no Nv.6, 2 jogadores e estudo é objetiva."
   },
   "fr": {
     "name": "Français",
@@ -3046,7 +3203,16 @@ const messages = {
     "confirmResign": "Appuyez à nouveau pour confirmer l’abandon",
     "hostOnlyNewGame": "Seul l’hôte peut lancer une nouvelle partie",
     "setupStartLocal": "2J Local",
-    "setupStartP2p": "Salon en ligne"
+    "setupStartP2p": "Salon en ligne",
+    "bgThemeLabel": "Fond de page",
+    "bgWarm": "Ivoire chaud",
+    "bgParchment": "Parchemin",
+    "bgSage": "Vert sauge",
+    "bgSlate": "Bleu brume",
+    "bgWalnut": "Bois sombre",
+    "bgCharcoal": "Charbon nocturne",
+    "bgCustom": "Couleur personnalisée",
+    "evalBasisNote": "Niv.1–5 reflète la force adverse ; Niv.6, 2 joueurs et étude sont objectifs."
   },
   "de": {
     "name": "Deutsch",
@@ -3244,7 +3410,16 @@ const messages = {
     "confirmResign": "Zum Bestätigen erneut auf Aufgeben tippen",
     "hostOnlyNewGame": "Nur der Host kann ein neues Spiel starten",
     "setupStartLocal": "2S Lokal",
-    "setupStartP2p": "Online-Raum"
+    "setupStartP2p": "Online-Raum",
+    "bgThemeLabel": "Seitenhintergrund",
+    "bgWarm": "Warmes Elfenbein",
+    "bgParchment": "Pergament",
+    "bgSage": "Salbeigrün",
+    "bgSlate": "Nebelblau",
+    "bgWalnut": "Dunkles Holz",
+    "bgCharcoal": "Mitternachtskohle",
+    "bgCustom": "Eigene Farbe",
+    "evalBasisNote": "Stufe 1–5 berücksichtigt die Gegnerstärke; Stufe 6, 2 Spieler & Studium sind objektiv."
   },
   "it": {
     "name": "Italiano",
@@ -3442,7 +3617,16 @@ const messages = {
     "confirmResign": "Tocca di nuovo Abbandona per confermare",
     "hostOnlyNewGame": "Solo l’host può avviare una nuova partita",
     "setupStartLocal": "2G Locale",
-    "setupStartP2p": "Stanza online"
+    "setupStartP2p": "Stanza online",
+    "bgThemeLabel": "Sfondo pagina",
+    "bgWarm": "Avorio caldo",
+    "bgParchment": "Pergamena",
+    "bgSage": "Verde salvia",
+    "bgSlate": "Blu nebbia",
+    "bgWalnut": "Legno scuro",
+    "bgCharcoal": "Carbone notturno",
+    "bgCustom": "Colore personalizzato",
+    "evalBasisNote": "Lv.1–5 riflette la forza avversaria; Lv.6, 2 giocatori e studio sono oggettivi."
   },
   "ru": {
     "name": "Русский",
@@ -3640,7 +3824,16 @@ const messages = {
     "confirmResign": "Нажмите «Сдаться» ещё раз для подтверждения",
     "hostOnlyNewGame": "Только создатель комнаты может начать новую игру",
     "setupStartLocal": "2 игрока локально",
-    "setupStartP2p": "Онлайн-комната"
+    "setupStartP2p": "Онлайн-комната",
+    "bgThemeLabel": "Фон страницы",
+    "bgWarm": "Тёплый кремовый",
+    "bgParchment": "Пергамент",
+    "bgSage": "Шалфейный",
+    "bgSlate": "Дымчато-синий",
+    "bgWalnut": "Тёмное дерево",
+    "bgCharcoal": "Ночной уголь",
+    "bgCustom": "Свой цвет",
+    "evalBasisNote": "На ур. 1–5 учитывается сила соперника; ур. 6, 2 игрока и разбор объективны."
   },
   "tr": {
     "name": "Türkçe",
@@ -3838,7 +4031,16 @@ const messages = {
     "confirmResign": "Onaylamak için Pes Et’e tekrar dokunun",
     "hostOnlyNewGame": "Yeni oyunu yalnızca oda sahibi başlatabilir",
     "setupStartLocal": "Yerel 2K",
-    "setupStartP2p": "Çevrimiçi Oda"
+    "setupStartP2p": "Çevrimiçi Oda",
+    "bgThemeLabel": "Sayfa arka planı",
+    "bgWarm": "Sıcak fildişi",
+    "bgParchment": "Parşömen",
+    "bgSage": "Adaçayı yeşili",
+    "bgSlate": "Sis mavisi",
+    "bgWalnut": "Koyu ahşap",
+    "bgCharcoal": "Gece kömürü",
+    "bgCustom": "Özel renk",
+    "evalBasisNote": "Sv.1–5 rakip gücünü yansıtır; Sv.6, 2 oyuncu ve analiz nesnel oran gösterir."
   },
   "ar": {
     "name": "العربية",
@@ -4036,7 +4238,16 @@ const messages = {
     "confirmResign": "اضغط على استسلام مرة أخرى للتأكيد",
     "hostOnlyNewGame": "المضيف فقط يمكنه بدء لعبة جديدة",
     "setupStartLocal": "لاعبان محلياً",
-    "setupStartP2p": "غرفة عبر الإنترنت"
+    "setupStartP2p": "غرفة عبر الإنترنت",
+    "bgThemeLabel": "خلفية الصفحة",
+    "bgWarm": "عاجي دافئ",
+    "bgParchment": "رق قديم",
+    "bgSage": "أخضر مريمي",
+    "bgSlate": "أزرق ضبابي",
+    "bgWalnut": "خشب داكن",
+    "bgCharcoal": "فحمي ليلي",
+    "bgCustom": "لون مخصص",
+    "evalBasisNote": "المستويات 1–5 تعكس قوة الخصم؛ المستوى 6 واللعب الثنائي والدراسة تقييم موضوعي."
   },
   "hi": {
     "name": "हिन्दी",
@@ -4234,7 +4445,16 @@ const messages = {
     "confirmResign": "पुष्टि के लिए हार मानें फिर से दबाएँ",
     "hostOnlyNewGame": "केवल होस्ट ही नया गेम शुरू कर सकता है",
     "setupStartLocal": "2P स्थानीय",
-    "setupStartP2p": "ऑनलाइन रूम"
+    "setupStartP2p": "ऑनलाइन रूम",
+    "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
+    "bgWarm": "हल्का आइवरी",
+    "bgParchment": "पार्चमेंट",
+    "bgSage": "सेज हरा",
+    "bgSlate": "धुंधला नीला",
+    "bgWalnut": "गहरी लकड़ी",
+    "bgCharcoal": "रात्रि चारकोल",
+    "bgCustom": "कस्टम रंग",
+    "evalBasisNote": "स्तर 1–5 प्रतिद्वंद्वी क्षमता दिखाता है; स्तर 6, 2-खिलाड़ी और अध्ययन निष्पक्ष हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -4432,7 +4652,16 @@ const messages = {
     "confirmResign": "নিশ্চিত করতে হার মানুন আবার চাপুন",
     "hostOnlyNewGame": "শুধুমাত্র হোস্ট নতুন খেলা শুরু করতে পারে",
     "setupStartLocal": "২ জন স্থানীয়",
-    "setupStartP2p": "অনলাইন রুম"
+    "setupStartP2p": "অনলাইন রুম",
+    "bgThemeLabel": "পৃষ্ঠার পটভূমি",
+    "bgWarm": "উষ্ণ আইভরি",
+    "bgParchment": "পার্চমেন্ট",
+    "bgSage": "সেজ সবুজ",
+    "bgSlate": "কুয়াশা নীল",
+    "bgWalnut": "গাঢ় কাঠ",
+    "bgCharcoal": "রাতের চারকোল",
+    "bgCustom": "কাস্টম রঙ",
+    "evalBasisNote": "স্তর ১–৫ প্রতিপক্ষের মান দেখায়; স্তর ৬, ২-খেলোয়াড় ও অধ্যয়ন নিরপেক্ষ।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4630,7 +4859,16 @@ const messages = {
     "confirmResign": "Ketuk Menyerah lagi untuk konfirmasi",
     "hostOnlyNewGame": "Hanya host yang dapat memulai permainan baru",
     "setupStartLocal": "2P Lokal",
-    "setupStartP2p": "Ruang Online"
+    "setupStartP2p": "Ruang Online",
+    "bgThemeLabel": "Latar halaman",
+    "bgWarm": "Gading hangat",
+    "bgParchment": "Perkamen",
+    "bgSage": "Hijau sage",
+    "bgSlate": "Biru kabut",
+    "bgWalnut": "Kayu gelap",
+    "bgCharcoal": "Arang malam",
+    "bgCustom": "Warna kustom",
+    "evalBasisNote": "Lv.1–5 menyesuaikan kekuatan lawan; Lv.6, 2 pemain & studi bersifat objektif."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4828,7 +5066,16 @@ const messages = {
     "confirmResign": "Nhấn Đầu hàng lần nữa để xác nhận",
     "hostOnlyNewGame": "Chỉ chủ phòng mới có thể tạo ván mới",
     "setupStartLocal": "2 người máy này",
-    "setupStartP2p": "Tạo phòng online"
+    "setupStartP2p": "Tạo phòng online",
+    "bgThemeLabel": "Nền trang",
+    "bgWarm": "Trắng ngà ấm",
+    "bgParchment": "Giấy da",
+    "bgSage": "Xanh xô thơm",
+    "bgSlate": "Xanh sương",
+    "bgWalnut": "Gỗ tối",
+    "bgCharcoal": "Than đêm",
+    "bgCustom": "Màu tùy chỉnh",
+    "evalBasisNote": "Cấp 1–5 tính theo sức đối thủ; Cấp 6, 2 người và xem ván là đánh giá khách quan."
   },
   "th": {
     "name": "ไทย",
@@ -5026,10 +5273,18 @@ const messages = {
     "confirmResign": "แตะยอมแพ้อีกครั้งเพื่อยืนยัน",
     "hostOnlyNewGame": "เฉพาะเจ้าของห้องเท่านั้นที่เริ่มเกมใหม่ได้",
     "setupStartLocal": "เล่น 2 คนเครื่องเดียว",
-    "setupStartP2p": "สร้างห้องออนไลน์"
+    "setupStartP2p": "สร้างห้องออนไลน์",
+    "bgThemeLabel": "สีพื้นหลังหน้า",
+    "bgWarm": "งาช้างอุ่น",
+    "bgParchment": "กระดาษเก่า",
+    "bgSage": "เขียวเสจ",
+    "bgSlate": "ฟ้าหมอก",
+    "bgWalnut": "ไม้เข้ม",
+    "bgCharcoal": "ถ่านยามค่ำ",
+    "bgCustom": "สีที่กำหนดเอง",
+    "evalBasisNote": "ระดับ 1–5 ปรับตามคู่ต่อสู้ ส่วนระดับ 6 เล่น 2 คน และศึกษาเกมเป็นค่าประเมินกลาง"
   }
 };
-
 
 function matchLanguage(tag) {
   if (!tag) return;
@@ -8241,7 +8496,72 @@ return exports.encodeQR;
   let lastEval = null;
   let assistMode = 'off'; // 'off' | 'both' | 'first' | 'second'
   let boardTheme = 'paper';
+  let bgTheme = 'warm';
+  let bgCustom = '#f4f1e8';
   let animOn = true;
+
+  // R163 eye-care background presets & WCAG luminance derivation
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f4', surface2: '#ece7da', ink: '#2c2a26', muted: '#676258', line: '#d8d1c2', accent: '#38574a', accentHover: '#2c463b', danger: '#a63a3a', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surface2: '#d5cebe', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#283f35', danger: '#9b2c23', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surface2: '#c8d6c9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#214130', danger: '#9b2c23', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surface2: '#c8d2dc', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#213e57', danger: '#9b2c23', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surface2: '#3a332b', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#6a937a', danger: '#e06c62', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surface2: '#2a312e', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#669f82', danger: '#e06c62', dark: true }
+  };
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    const sh = d => rgbToHex(rgb[0] + d, rgb[1] + d, rgb[2] + d);
+    return {
+      bg: rgbToHex(...rgb),
+      surface: sh(dark ? 14 : 11),
+      surface2: sh(dark ? 26 : -14),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      line: sh(dark ? 44 : -32),
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#679f82' : '#233f32',
+      danger: dark ? '#e06c62' : '#a63a3a',
+      dark
+    };
+  }
+  function applyBgTheme(key, customHex) {
+    const p = key === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[key] || BG_PRESETS.warm);
+    const rs = document.documentElement.style;
+    rs.setProperty('--bg', p.bg);
+    rs.setProperty('--surface', p.surface);
+    rs.setProperty('--surface-2', p.surface2);
+    rs.setProperty('--ink', p.ink);
+    rs.setProperty('--muted', p.muted);
+    rs.setProperty('--line', p.line);
+    rs.setProperty('--border', p.line);
+    rs.setProperty('--accent', p.accent);
+    rs.setProperty('--accent-hover', p.accentHover);
+    rs.setProperty('--danger', p.danger);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.dark ? p.bg : p.accent);
+    const picker = $('bgColorPicker');
+    if (picker) picker.value = key === 'custom' ? p.bg : (BG_PRESETS[key]?.bg || '#f4f1e8');
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      btn.setAttribute('aria-checked', String(btn.dataset.bgTheme === key));
+    });
+  }
   let animatedPly = -1;
   let aiTimer = null;
 
@@ -8373,6 +8693,8 @@ return exports.encodeQR;
         humanSide,
         assistMode,
         boardTheme,
+        bgTheme,
+        bgCustom,
         animOn,
         startFen: startState ? Engine.encodePosition(startState) : null,
         moves: state.history.map(h => h.move)
@@ -8401,6 +8723,8 @@ return exports.encodeQR;
       humanSide = d.humanSide === Engine.SECOND ? Engine.SECOND : Engine.FIRST;
       assistMode = P2P.VALID_ASSIST.includes(d.assistMode) ? d.assistMode : 'off';
       if (['paper', 'sage', 'slate'].includes(d.boardTheme)) boardTheme = d.boardTheme;
+      if (['warm', 'parchment', 'sage', 'slate', 'walnut', 'charcoal', 'custom'].includes(d.bgTheme)) bgTheme = d.bgTheme;
+      if (typeof d.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(d.bgCustom)) bgCustom = d.bgCustom;
       if (typeof d.animOn === 'boolean') animOn = d.animOn;
       mode = d.mode === 'local' ? 'local' : 'ai';
       startState = typeof d.startFen === 'string' && d.startFen ? Engine.decodePosition(d.startFen) : null;
@@ -9673,6 +9997,14 @@ return exports.encodeQR;
     if (otherLink) {
       otherLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
     }
+    const swatchNames = { warm: 'bgWarm', parchment: 'bgParchment', sage: 'bgSage', slate: 'bgSlate', walnut: 'bgWalnut', charcoal: 'bgCharcoal' };
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      const lbl = t(swatchNames[btn.dataset.bgTheme]);
+      if (lbl) { btn.title = lbl; btn.setAttribute('aria-label', lbl); }
+    });
+    const picker = $('bgColorPicker');
+    if (picker) picker.setAttribute('aria-label', t('bgCustom'));
+    applyBgTheme(bgTheme, bgCustom);
     renderHelpRules();
     renderAll();
   }
@@ -9823,6 +10155,21 @@ return exports.encodeQR;
         renderAll();
       });
     });
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bgTheme = btn.dataset.bgTheme || 'warm';
+        applyBgTheme(bgTheme, bgCustom);
+        saveLocal();
+      });
+    });
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', ev => {
+        bgCustom = ev.target.value;
+        bgTheme = 'custom';
+        applyBgTheme(bgTheme, bgCustom);
+        saveLocal();
+      });
+    }
 
     // Mode options
     document.querySelectorAll('.mode-opt').forEach(btn => {
@@ -10025,7 +10372,7 @@ return exports.encodeQR;
       if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === 'Escape') {
         const box = $('errorEscape');
-        if (box && !box.hidden && !document.querySelector('dialog[open]')) {
+        if (box && !box.hidden && ![...document.querySelectorAll('dialog')].some(d => d.open)) {
           box.hidden = true;
           escapeShown = false;
         }
@@ -10034,7 +10381,7 @@ return exports.encodeQR;
       const active = document.activeElement;
       const tag = active && active.tagName ? active.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
-      if (document.querySelector('dialog[open]')) return;
+      if ([...document.querySelectorAll('dialog')].some(d => d.open)) return;
 
       if (ev.key === '?') {
         ev.preventDefault();

@@ -2,9 +2,7 @@
 
 // Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  const undoBtn = document.getElementById('undoBtn') || document.getElementById('undo');
-  const trash = document.getElementById('trash');
-  if (trash && !trash.disabled) return false;
+  const undoBtn = document.getElementById('undoBtn');
   return !undoBtn || Boolean(undoBtn.disabled);
 }
 
@@ -52,7 +50,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       else {
         report('updated');
         // Only reload while the person who requested the update is still here.
-        if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
+        if (document.visibilityState === 'visible' && document.getElementById('helpDialog')?.open &&
             canApplyUpdate()) location.reload();
       }
     } catch {
