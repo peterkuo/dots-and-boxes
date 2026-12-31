@@ -74,3 +74,11 @@
 - **stability-lint 全綠（0 error / 0 warn）**：將 `<select id="language">` 移入 `#helpDialog` 頂端（R100，手機頂列單行 `≤52px`）；`#otherAppsLink` 補齊精確 `href="https://peterkuo.github.io/webApps/"` 並加 `verify.mjs`/`history.mjs` 精確白名單（R110）；清除 `site.js` 範本殘留 ID `#undo`/`#trash`；`app.js`/`site.js` 改用 `helpDialog` / `querySelectorAll('dialog')`（R168）。
 - **R163 護眼背景與功能區配色**：6 組校準預設色票＋自訂 `<input type="color">`（WCAG 亮度推導，持久化至 `dots-and-boxes-state-v1`，深色模式同步轉暗彈窗／輸入框／橫幅／棋譜與微降棋盤亮度），補齊 18 語系（每語系 **205 鍵**）與 `?` 勝率依據說明。
 - **驗收結果（`v004`）**：重建 `offline.html`、`node --test tools/verify.mjs` **18/18 PASS**、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8 gates PASS**。
+
+## 2026-12-29 · wave2 DOTS-AND-BOXES-P1-001
+
+首題改為後手先得兩格，先手讓兩格換取五格長鏈。獨立逐邊計分與跳終局均為 5:4。 Chrome 桌機及手機尺寸離線檔、專案測試 18 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 18 項及 strict 通過。沿用本機候選，未提交、未發布。

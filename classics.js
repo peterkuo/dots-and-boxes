@@ -17,20 +17,21 @@ const DotsClassics = (() => {
       summary: {
         'zh-TW': '全盤最後沒有安全邊時，故意讓出 2 格搶回長鏈控制權，以 5:4 逆轉獲勝的點格棋核心心法。',
         'zh-CN': '全盘最后没有安全边时，故意让出 2 格抢回长链控制权，以 5:4 逆转获胜的点格棋核心心法。',
-        en: 'When no safe edges remain, sacrifice 2 boxes via a Double-Cross to force the opponent to open the long chain.'
+        en: 'When no safe edges remain, sacrifice 2 boxes via a Double-Cross to force the opponent to open the long chain and win 5:4.'
       },
       moves: [
-        'A1-B1', 'B1-C1', 'C1-D1', 'A4-B4', 'B4-C4', 'C4-D4',
-        'A1-A2', 'A2-A3', 'A3-A4', 'D1-D2', 'D2-D3', 'D3-D4',
-        'B2-C2', 'C2-C3', 'B3-C3', 'B2-B3',
-        // Remaining 8 spokes: playing A2-B2 opens a 2-box chain; receiver takes 0 and double-crosses or takes & hands out!
-        'A2-B2', 'B1-B2', 'A3-B3', 'B3-B4', 'C1-C2', 'C2-D2', 'C3-D3', 'C3-C4'
+        'B2-C2', 'C2-D2', 'A3-B3', 'B4-C4', 'A1-A2', 'A3-A4',
+        'B1-B2', 'B2-B3', 'C1-C2', 'C3-C4', 'D1-D2', 'D2-D3', 'D3-D4',
+        'B1-C1', 'C1-D1',
+        // Second opens the short chain. First gives away both boxes.
+        'A1-B1', 'A2-A3', 'A2-B2',
+        'A4-B4', 'B3-B4', 'B3-C3', 'C2-C3', 'C3-D3', 'C4-D4'
       ],
       notes: {
         16: {
-          'zh-TW': '安全邊已盡！先手被迫打開上側短鏈，接下來就是雙重讓步（Double-Cross）的勝負分水嶺。',
-          'zh-CN': '安全边已尽！先手被迫打开上侧短链，接下来就是双重让步（Double-Cross）的胜负分水岭。',
-          en: 'No safe moves left! First is forced to open a chain—watch the Double-Cross handover.'
+          'zh-TW': '後手打開左側短鏈。先手下 A2-A3，讓出兩格，迫使後手打開五格長鏈。',
+          'zh-CN': '后手打开左侧短链。先手下 A2-A3，让出两格，迫使后手打开五格长链。',
+          en: 'Second opens the left chain. First plays A2-A3, giving away two boxes to force Second to open the five-box chain.'
         }
       }
     },

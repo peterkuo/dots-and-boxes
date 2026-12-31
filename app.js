@@ -1536,7 +1536,7 @@
     });
     const titleText = t('title');
     if (titleText) document.title = titleText;
-    const otherLink = $('otherAppsLink');
+    const otherLink = $('moreApps');
     if (otherLink) {
       otherLink.setAttribute('href', 'https://peterkuo.github.io/webApps/');
     }
